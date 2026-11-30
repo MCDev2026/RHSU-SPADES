@@ -10,6 +10,7 @@
     '.activity-overview-event-text', '.activity-overview-day',
     '.activity-calendar-day', '.notification-toast',
     '.users-chat-dropdown-global', '.chat-user-item', '.um-account-name',
+    '.users-chat-attach-btn', // Users Chat composer attachment remains paperclip-only.
     '.my-files-file-name', '.folder-entry-main', '.xlsx-sheet-tab',
     '.chat-mode-tab', '.users-chat-format-toolbar button',
     '.nav-toggle-btn',

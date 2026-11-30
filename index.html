@@ -1499,7 +1499,16 @@
 <div class="modal-content glass-panel modal-uniform-shell memo-information-modal">
 <header class="modal-uniform-header"><div class="modal-uniform-header-copy"><span class="modal-uniform-kicker">MEMO DATABASE · RECORD DETAILS</span><h2 id="memoInformationTitle">Memo Information</h2><p id="memoInformationSubtitle">Review the selected memorandum record.</p></div><button aria-label="Close memo information" class="action-btn icon-action-btn modal-uniform-close" onclick="closeMemoInformation()" title="Close memo information" type="button"><i aria-hidden="true" class="fi fi-rr-cross-small"></i></button></header>
 <div class="memo-information-body">
-<div class="memo-information-type-row"><span class="memo-information-field-label">Memorandum Type</span><span class="memo-information-type-badge" id="memoInformationType">Regular Memo</span></div>
+<div class="memo-information-type-row">
+<div class="memo-information-type-display"><span class="memo-information-field-label">Memorandum Type</span><span class="memo-information-type-badge" id="memoInformationType">Regular Memo</span></div>
+<button aria-label="Change memorandum category" class="action-btn memo-category-change-btn hidden" id="memoCategoryChangeBtn" onclick="beginMemoTypeEdit()" title="Change memorandum category" type="button"><i aria-hidden="true" class="fi fi-rr-edit"></i><span>Change Category</span></button>
+</div>
+<div class="memo-type-editor hidden" id="memoInformationTypeEditor">
+<label class="memo-type-editor-label" for="memoInformationTypeSelect">Select Memorandum Type</label>
+<select id="memoInformationTypeSelect"><option value="Regular Memo">Regular Memo</option><option value="CSW (Complete Staff Work)">CSW (Complete Staff Work)</option></select>
+<div class="memo-type-editor-actions"><button class="action-btn approve-btn" id="memoTypeSaveBtn" onclick="saveMemoTypeChange()" type="button"><i aria-hidden="true" class="fi fi-rr-disk"></i><span>Save</span></button><button class="action-btn" id="memoTypeCancelBtn" onclick="cancelMemoTypeEdit()" type="button"><i aria-hidden="true" class="fi fi-rr-cross"></i><span>Cancel</span></button></div>
+</div>
+<div aria-live="polite" class="memo-type-feedback" id="memoTypeFeedback"></div>
 <div class="memo-information-grid">
 <div class="memo-information-field memo-information-field-wide"><span>Memo Subject</span><strong id="memoInformationSubject">—</strong></div>
 <div class="memo-information-field"><span>Timestamp</span><strong id="memoInformationDate">—</strong></div>

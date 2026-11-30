@@ -309,7 +309,7 @@
         /* Personnel Management: consistent row height, column sizing and typography. */
         .personnel-data-table {
             width:100%;
-            min-width:1180px;
+            min-width:1120px;
             table-layout:fixed;
             border-collapse:collapse;
             font-size:12px;
@@ -337,19 +337,20 @@
             text-overflow:ellipsis;
             white-space:nowrap;
         }
+        /* 13-column Personnel List layout after removing the dedicated Copy column. */
         .personnel-data-table th:nth-child(1), .personnel-data-table td:nth-child(1) { width:4%; text-align:center; }
-        .personnel-data-table th:nth-child(2), .personnel-data-table td:nth-child(2) { width:7%; }
-        .personnel-data-table th:nth-child(3), .personnel-data-table td:nth-child(3) { width:10%; }
-        .personnel-data-table th:nth-child(4), .personnel-data-table td:nth-child(4) { width:10%; }
-        .personnel-data-table th:nth-child(5), .personnel-data-table td:nth-child(5) { width:10%; }
-        .personnel-data-table th:nth-child(6), .personnel-data-table td:nth-child(6) { width:9%; }
-        .personnel-data-table th:nth-child(7), .personnel-data-table td:nth-child(7) { width:10%; }
-        .personnel-data-table th:nth-child(8), .personnel-data-table td:nth-child(8) { width:12%; }
-        .personnel-data-table th:nth-child(9), .personnel-data-table td:nth-child(9) { width:8%; text-align:center; }
-        .personnel-data-table th:nth-child(10), .personnel-data-table td:nth-child(10) { width:9%; }
-        .personnel-data-table th:nth-child(11), .personnel-data-table td:nth-child(11) { width:9%; }
-        .personnel-data-table th:nth-child(12), .personnel-data-table td:nth-child(12) { width:9%; }
-        .personnel-data-table th:nth-child(13), .personnel-data-table td:nth-child(13) { width:10%; }
+        .personnel-data-table th:nth-child(2), .personnel-data-table td:nth-child(2) { width:8%; }
+        .personnel-data-table th:nth-child(3), .personnel-data-table td:nth-child(3) { width:8%; }
+        .personnel-data-table th:nth-child(4), .personnel-data-table td:nth-child(4) { width:8%; }
+        .personnel-data-table th:nth-child(5), .personnel-data-table td:nth-child(5) { width:7%; }
+        .personnel-data-table th:nth-child(6), .personnel-data-table td:nth-child(6) { width:7%; }
+        .personnel-data-table th:nth-child(7), .personnel-data-table td:nth-child(7) { width:7%; }
+        .personnel-data-table th:nth-child(8), .personnel-data-table td:nth-child(8) { width:8%; }
+        .personnel-data-table th:nth-child(9), .personnel-data-table td:nth-child(9) { width:7%; }
+        .personnel-data-table th:nth-child(10), .personnel-data-table td:nth-child(10) { width:7%; text-align:center; }
+        .personnel-data-table th:nth-child(11), .personnel-data-table td:nth-child(11) { width:8%; }
+        .personnel-data-table th:nth-child(12), .personnel-data-table td:nth-child(12) { width:10%; }
+        .personnel-data-table th:nth-child(13), .personnel-data-table td:nth-child(13) { width:11%; }
         .personnel-data-table .personnel-actions-cell { width:10%; text-align:center; white-space:nowrap; }
         .personnel-data-table .personnel-actions-cell .action-btn {
             padding:5px; margin:0 2px; font-size:0; line-height:1;
@@ -6116,7 +6117,7 @@ body.dark-mode #appLayout :where(.glass-panel, .content-card, .dashboard-card,
 /* Preserve purpose-built narrow and fixed-layout tables. */
 #activityTable { min-width: 1180px; }
 #tabAdminMgmt .um-table { min-width: 1040px; }
-.personnel-data-table { min-width: 1180px; }
+.personnel-data-table { min-width: 1120px; }
 .data-table { min-width: 560px; }
 .exec-table { min-width: 480px; }
 
@@ -13233,29 +13234,49 @@ body .profile-settings-overlay .modal-content > header.modal-uniform-header > bu
     #loginPage .rhsu-login-form { padding:24px 22px 28px; }
 }
 
-/* Personnel List – a single compact, accessible copy action per row. */
-.personnel-copy-heading { width:54px; min-width:54px; text-align:center !important; }
-.personnel-copy-cell { text-align:center !important; vertical-align:middle; white-space:nowrap; }
+/* Personnel List – row-hover copy action anchored inside the Rank cell. */
+.personnel-rank-cell { position:relative; overflow:visible !important; padding-right:38px !important; }
+.personnel-rank-value { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; vertical-align:middle; }
 .personnel-row-copy-btn {
+    position:absolute !important;
+    top:6px !important;
+    right:4px !important;
     display:inline-grid !important;
     place-items:center !important;
     width:30px !important;
     min-width:30px !important;
+    max-width:30px !important;
     height:30px !important;
     min-height:30px !important;
+    max-height:30px !important;
     padding:0 !important;
-    margin:0 auto !important;
+    margin:0 !important;
     border:1px solid var(--border-color) !important;
     border-radius:8px !important;
     background:var(--surface-muted,rgba(100,116,139,.08)) !important;
     color:var(--primary) !important;
     box-shadow:none !important;
     cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease !important;
 }
+.personnel-clickable-row:hover .personnel-row-copy-btn,
+.personnel-clickable-row:focus-within .personnel-row-copy-btn,
+.personnel-clickable-row:focus-visible .personnel-row-copy-btn { opacity:1; pointer-events:auto; }
 .personnel-row-copy-btn i { font-size:13px; line-height:1; }
 .personnel-row-copy-btn:hover:not(:disabled) { transform:none !important; background:rgba(37,99,235,.12) !important; border-color:rgba(37,99,235,.38) !important; }
-.personnel-row-copy-btn.is-copied { color:#047857 !important; background:rgba(16,185,129,.12) !important; border-color:rgba(16,185,129,.42) !important; }
-.personnel-row-copy-btn:focus-visible { outline:3px solid rgba(59,130,246,.35); outline-offset:2px; }
+.personnel-row-copy-btn.is-copied { opacity:1; color:#047857 !important; background:rgba(16,185,129,.12) !important; border-color:rgba(16,185,129,.42) !important; }
+.personnel-row-copy-btn:focus-visible { opacity:1; pointer-events:auto; outline:3px solid rgba(59,130,246,.35); outline-offset:2px; }
+.personnel-remarks-cell { min-width:130px; white-space:normal !important; overflow-wrap:anywhere; text-overflow:clip !important; height:auto !important; }
+.personnel-archived-date-cell { min-width:130px; white-space:normal !important; overflow-wrap:anywhere; }
+@media (hover:none), (pointer:coarse) {
+  .personnel-row-copy-btn { opacity:1; pointer-events:auto; }
+}
+@media (max-width:760px) {
+  .personnel-data-table { min-width:1180px; }
+  .personnel-rank-cell { padding-right:38px !important; }
+}
 
 /* Personnel File Browser – make file picking and transfer actions visually distinct. */
 .pf-folder-choose-btn, .pf-folder-upload-btn { min-height:40px !important; gap:9px !important; font-weight:750 !important; }
@@ -13574,7 +13595,8 @@ body.dark-mode {
 #tabPersonnel .personnel-recap-panel.is-collapsed .personnel-recap-toggle { width:32px; min-height:130px; margin:0; padding:9px 4px; flex-direction:column; justify-content:center; }
 #tabPersonnel .personnel-recap-panel.is-collapsed .personnel-recap-toggle span { writing-mode:vertical-rl; transform:rotate(180deg); }
 .personnel-address-cell { max-width:260px; min-width:150px; white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
-#personnelTablesContainer .personnel-data-table th:nth-last-child(2) { min-width:150px; }
+#personnelTablesContainer .personnel-data-table .personnel-remarks-heading, #personnelTablesContainer .personnel-data-table .personnel-remarks-cell { min-width:130px; }
+#personnelTablesContainer .personnel-data-table .personnel-archived-date-heading, #personnelTablesContainer .personnel-data-table .personnel-archived-date-cell { min-width:130px; }
 @media (max-width:1100px) {
   #tabPersonnel .personnel-content-layout.has-collapsed-recap { grid-template-columns:minmax(0,1fr) 42px !important; }
   #tabPersonnel .personnel-recap-panel { position:relative; top:auto; }
@@ -14994,3 +15016,77 @@ body.dark-mode #tabHome #memoTable .memo-csw-indicator { border-color:rgba(45,21
 #filePreviewModal .file-preview-zoom-caption { white-space:nowrap; }
 .proofreader-wheel-zoom-hint { color:var(--text-muted); font-size:8px; font-weight:750; white-space:nowrap; }
 #proofReaderPdfPreview { pointer-events:none; }
+
+/* RHSU SPADES targeted updates — Memo category editor and stationary controls. */
+.memo-information-type-display { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:9px; min-width:0; }
+.memo-information-type-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; flex-wrap:wrap; }
+.memo-category-change-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:34px; margin:0; padding:7px 10px; border:1px solid var(--border-color); border-radius:9px; background:var(--glass-bg); color:var(--primary); font-size:10px; font-weight:800; white-space:nowrap; }
+.memo-category-change-btn:hover:not(:disabled) { border-color:var(--primary); color:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 10%,transparent); }
+.memo-type-editor { display:flex; flex-direction:column; gap:9px; padding:12px 13px; border:1px solid color-mix(in srgb,var(--primary) 24%,var(--border-color)); border-radius:11px; background:color-mix(in srgb,var(--primary) 3%,var(--glass-bg)); }
+.memo-type-editor-label { color:var(--text-muted); font-size:10px; font-weight:850; letter-spacing:.04em; text-transform:uppercase; }
+.memo-type-editor select { width:100%; min-height:38px; margin:0; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; background:var(--glass-bg); color:var(--text-main); font:inherit; font-size:12px; }
+.memo-type-editor select:focus { outline:0; border-color:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent); }
+.memo-type-editor-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.memo-type-editor-actions .action-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:34px; margin:0; padding:7px 11px; font-size:10px; }
+.memo-type-feedback { min-height:0; color:var(--text-muted); font-size:10px; line-height:1.45; }
+.memo-type-feedback:empty { display:none; }
+.memo-type-editor-actions .action-btn:disabled { opacity:.55; cursor:not-allowed; }
+@media(max-width:680px) {
+  .memo-information-type-row { align-items:flex-start; flex-direction:column; }
+  .memo-information-type-display { align-items:flex-start; flex-direction:column; gap:6px; }
+  .memo-information-type-actions { width:100%; justify-content:flex-start; }
+  .memo-information-type-badge { max-width:100%; text-align:left; }
+  .memo-category-change-btn { align-self:flex-start; }
+}
+
+/* The Users Chat paperclip remains icon-only; its accessible name and title stay in HTML. */
+.users-chat-page-conversation .users-chat-attach-btn { display:grid; place-items:center; flex:0 0 42px; width:42px !important; min-width:42px; height:42px; padding:0 !important; }
+
+/* Matrix Compliance Information modal: fixed top-right anchor, no hover movement. */
+body #matrixComplianceInfoModal .matrix-compliance-modal-header {
+  position:relative !important;
+  align-items:flex-start !important;
+  padding-right:66px !important;
+}
+body #matrixComplianceInfoModal .matrix-compliance-modal-header > div { min-width:0; }
+body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compliance-modal-close {
+  position:absolute !important;
+  top:17px !important;
+  right:17px !important;
+  bottom:auto !important;
+  left:auto !important;
+  display:grid !important;
+  place-items:center !important;
+  flex:0 0 32px !important;
+  width:32px !important;
+  min-width:32px !important;
+  max-width:32px !important;
+  height:32px !important;
+  min-height:32px !important;
+  max-height:32px !important;
+  margin:0 !important;
+  padding:0 !important;
+  transform:none !important;
+  animation:none !important;
+  --spades-close-hover-transform:none !important;
+  transition:color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease !important;
+}
+body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compliance-modal-close:hover,
+body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compliance-modal-close:active,
+body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compliance-modal-close:focus-visible {
+  top:17px !important;
+  right:17px !important;
+  bottom:auto !important;
+  left:auto !important;
+  width:32px !important;
+  min-width:32px !important;
+  max-width:32px !important;
+  height:32px !important;
+  min-height:32px !important;
+  max-height:32px !important;
+  margin:0 !important;
+  padding:0 !important;
+  transform:none !important;
+  animation:none !important;
+}
+body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compliance-modal-close:focus-visible { outline:2px solid var(--primary) !important; outline-offset:2px !important; }

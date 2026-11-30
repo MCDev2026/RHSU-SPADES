@@ -4506,39 +4506,38 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                     const clickAction = archived ? `onclick="openArchivedPersonnelDetails(${Number(p.archiveRow)})"` : `onclick="openPersonnelProfile(${Number(p.no)})"`;
                     const recordKey = archived ? Number(p.archiveRow) : Number(p.no);
                     const copyLabel = 'Copy Rank through Qualifier for ' + [p.rank,p.lastName,p.firstName,p.middleName,p.qualifiers].filter(Boolean).join(' ');
-                    const copyActionCell = `<td class="personnel-copy-cell"><button type="button" class="personnel-row-copy-btn" title="Copy Rank through Qualifier" aria-label="${escapeAttr(copyLabel)}" onclick="event.stopPropagation();copyPersonnelRowToClipboard(${recordKey},${archived},this)" onkeydown="event.stopPropagation()"><i aria-hidden="true" class="fi fi-rr-copy"></i><span class="sr-only">Copy row</span></button></td>`;
+                    const copyActionButton = `<button type="button" class="personnel-row-copy-btn" title="Copy Rank through Qualifier" aria-label="${escapeAttr(copyLabel)}" onclick="event.stopPropagation();copyPersonnelRowToClipboard(${recordKey},${archived},this)" onkeydown="event.stopPropagation()"><i aria-hidden="true" class="fi fi-rr-copy"></i><span class="sr-only">Copy row</span></button>`;
                     const restoreActionCell = showRestoreAction
                         ? `<td class="personnel-actions-cell"><button type="button" class="action-btn approve-btn" title="Restore personnel" aria-label="Restore ${escapeAttr((p.rank||'')+' '+(p.firstName||'')+' '+(p.lastName||''))}" onclick="event.stopPropagation();restorePersonnel(${Number(p.archiveRow)})" onkeydown="event.stopPropagation()" style="font-size:12px;padding:6px 10px;width:auto;min-width:76px;height:auto;">↻ Restore</button></td>`
                         : '';
                     return `<tr class="personnel-clickable-row" data-personnel-record="${recordKey}" data-personnel-archived="${archived ? 'true' : 'false'}" ${clickAction} tabindex="0" role="button" aria-label="View personnel ${escapeAttr((p.rank||'')+' '+(p.firstName||'')+' '+(p.lastName||''))}" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button,a,input,select,textarea')){event.preventDefault();${archived ? `openArchivedPersonnelDetails(${Number(p.archiveRow)})` : `openPersonnelProfile(${Number(p.no)})`};}">
                         <td>${index + 1}</td>
-                        <td>${escapeHtml(p.rank)}</td>
+                        <td class="personnel-rank-cell"><span class="personnel-rank-value">${escapeHtml(p.rank)}</span>${copyActionButton}</td>
                         <td>${escapeHtml(p.lastName)}</td>
                         <td>${escapeHtml(p.firstName)}</td>
                         <td>${escapeHtml(p.middleName)}</td>
                         <td>${escapeHtml(p.qualifiers)}</td>
-                        ${copyActionCell}
                         <td>${escapeHtml(p.badgeNumber || '')}</td>
                         <td>${escapeHtml(p.designation)}</td>
                         <td>${escapeHtml(p.section)}</td>
                         <td><span style="font-weight:600;color:${archived ? 'var(--danger)' : 'var(--success)'};">${escapeHtml(p.status || (archived ? 'Archived' : 'Active'))}</span></td>
                         <td>${escapeHtml(p.contactNo)}</td>
                         <td class="personnel-address-cell" title="${escapeAttr(p.address || 'Not Provided')}">${escapeHtml(p.address || 'Not Provided')}</td>
-                        ${archived ? `<td>${escapeHtml(p.archivedDate || '')}</td>` : `<td>${escapeHtml(p.remarks || '')}</td>`}
+                        ${archived ? `<td class="personnel-archived-date-cell">${escapeHtml(p.archivedDate || '')}</td>` : `<td class="personnel-remarks-cell">${escapeHtml(p.remarks || '')}</td>`}
                         ${restoreActionCell}
                     </tr>`;
                 }).join('');
 
                 const extraHeader = archived
-                    ? `<th>Archived Date</th>${showRestoreAction ? '<th id="personnelActionHeader">Action</th>' : ''}`
-                    : '<th>Remarks</th>';
+                    ? `<th class="personnel-archived-date-heading">Archived Date</th>${showRestoreAction ? '<th id="personnelActionHeader">Action</th>' : ''}`
+                    : '<th class="personnel-remarks-heading">Remarks</th>';
                 const scrollKey = archived ? 'personnel-archived' : 'personnel-active-' + String(title || 'section').toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 return `<h3 style="margin-top:25px;margin-bottom:10px;color:${archived ? 'var(--danger)' : 'var(--primary)'};font-size:16px;">${escapeHtml(title)}</h3>
                 <div class="table-wrapper" data-spades-scroll-key="${escapeAttr(scrollKey)}" style="margin-bottom:20px;margin-top:0;">
                     <table class="personnel-data-table${archived ? ' archived-personnel-table' : ''}">
                         <thead><tr>
                             <th>No.</th><th>Rank</th><th>Last Name</th><th>First Name</th><th>Middle Name</th>
-                            <th>Qualifiers</th><th class="personnel-copy-heading">Copy</th><th>Badge Number</th><th>Designation</th><th>Section</th><th>Status</th><th>Contact No.</th><th>Address</th>
+                            <th>Qualifiers</th><th>Badge Number</th><th>Designation</th><th>Section</th><th>Status</th><th>Contact No.</th><th>Address</th>
                             ${extraHeader}
                         </tr></thead>
                         <tbody>${bodyHtml}</tbody>
@@ -5937,7 +5936,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
         }
 
         function isMemoDataBeingEdited() {
-            return !!document.querySelector('#memoSubmissionModal:not(.hidden), #actionModal:not(.hidden), #memoBarcodeSettingsModal:not(.hidden)');
+            return !!document.querySelector('#memoSubmissionModal:not(.hidden), #actionModal:not(.hidden), #memoBarcodeSettingsModal:not(.hidden), #memoInformationTypeEditor:not(.hidden)');
         }
 
         function refreshOpenMemoInformationFromCache() {
@@ -5955,6 +5954,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             activeMemoBarcode = barcode;
             setMemoInformationValue('memoInformationSubtitle', memo[1] || memo[2]);
             setMemoInformationValue('memoInformationType', memoType);
+            const typeEditor = document.getElementById('memoInformationTypeEditor');
+            const typeSelect = document.getElementById('memoInformationTypeSelect');
+            if (typeSelect && (!typeEditor || typeEditor.classList.contains('hidden'))) typeSelect.value = memoType;
             setMemoInformationValue('memoInformationSubject', memo[1]);
             setMemoInformationValue('memoInformationDate', memo[0]);
             setMemoInformationValue('memoInformationControl', memo[2]);
@@ -5966,7 +5968,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             setMemoInformationValue('memoBarcodeValue', barcode || 'Not generated');
             setMemoInformationValue('memoBarcodeMeta', barcode ? [memo[9] ? `Generated: ${memo[9]}` : '', memo[10] ? `Generated by: ${memo[10]}` : ''].filter(Boolean).join(' · ') : '');
             document.getElementById('memoBarcodeCopyBtn')?.classList.toggle('hidden', !barcode);
-            if (barcode || !isCsw) document.getElementById('memoBarcodeGenerateBtn')?.classList.add('hidden');
+            const generateButton = document.getElementById('memoBarcodeGenerateBtn');
+            if (barcode || !isCsw) generateButton?.classList.add('hidden');
+            else if (activeMemoCanChangeType) generateButton?.classList.remove('hidden');
         }
 
         async function checkMemoDataSync() {
@@ -6237,6 +6241,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
 
         let activeMemoControlNumber = '';
         let activeMemoBarcode = '';
+        let activeMemoCanChangeType = false;
 
         function memoApi(action, extra = {}) {
             const username = localStorage.getItem('loggedInUser') || '';
@@ -6292,6 +6297,15 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const generateButton = document.getElementById('memoBarcodeGenerateBtn');
             const copyButton = document.getElementById('memoBarcodeCopyBtn');
             const feedback = document.getElementById('memoBarcodeFeedback');
+            const categoryButton = document.getElementById('memoCategoryChangeBtn');
+            const categoryEditor = document.getElementById('memoInformationTypeEditor');
+            const categorySelect = document.getElementById('memoInformationTypeSelect');
+            const categoryFeedback = document.getElementById('memoTypeFeedback');
+            activeMemoCanChangeType = false;
+            if (categoryButton) categoryButton.classList.add('hidden');
+            if (categoryEditor) categoryEditor.classList.add('hidden');
+            if (categorySelect) categorySelect.value = memoType;
+            if (categoryFeedback) categoryFeedback.textContent = '';
             if (barcodePanel) barcodePanel.classList.toggle('hidden', !isCsw);
             if (generateButton) { generateButton.classList.add('hidden'); generateButton.disabled = false; generateButton.innerHTML = '<i aria-hidden="true" class="fi fi-rr-barcode"></i><span>Generate Barcode</span>'; }
             if (copyButton) copyButton.classList.toggle('hidden', !activeMemoBarcode);
@@ -6304,20 +6318,120 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 modal.classList.remove('hidden');
                 window.SPADESModalStack?.bringToFront(modal);
             }
-            if (isCsw && !activeMemoBarcode) {
-                try {
-                    const context = await memoApi('get_memo_barcode_context');
-                    if (generateButton && context.canGenerate && activeMemoControlNumber === stableControl && !activeMemoBarcode) generateButton.classList.remove('hidden');
-                } catch (error) {
-                    if (feedback && activeMemoControlNumber === stableControl) feedback.textContent = error.message || 'Barcode permission could not be verified.';
+            // One server-verified context response controls both the category editor
+            // and the existing CSW barcode action. Unauthorized users never see the editor.
+            try {
+                const context = await memoApi('get_memo_barcode_context');
+                if (activeMemoControlNumber !== stableControl) return;
+                activeMemoCanChangeType = context.canChangeType === true;
+                if (categoryButton) categoryButton.classList.toggle('hidden', !activeMemoCanChangeType);
+                if (isCsw && !activeMemoBarcode && generateButton && context.canGenerate) generateButton.classList.remove('hidden');
+            } catch (error) {
+                if (activeMemoControlNumber === stableControl) {
+                    activeMemoCanChangeType = false;
+                    if (categoryButton) categoryButton.classList.add('hidden');
+                    if (isCsw && !activeMemoBarcode && feedback) feedback.textContent = error.message || 'Barcode permission could not be verified.';
                 }
+            }
+        }
+
+        function beginMemoTypeEdit() {
+            if (!activeMemoCanChangeType || !activeMemoControlNumber) return;
+            const memo = (allMemos || []).find(row => String(row[2] || '').trim() === activeMemoControlNumber);
+            if (!memo) return customAlert('The selected memo is no longer available. Refresh the Memo Database and try again.', 'Memo Not Found');
+            const editor = document.getElementById('memoInformationTypeEditor');
+            const select = document.getElementById('memoInformationTypeSelect');
+            const feedback = document.getElementById('memoTypeFeedback');
+            if (select) select.value = String(memo[7] || 'Regular Memo').trim() || 'Regular Memo';
+            if (feedback) feedback.textContent = '';
+            editor?.classList.remove('hidden');
+            document.getElementById('memoCategoryChangeBtn')?.classList.add('hidden');
+            select?.focus();
+        }
+
+        function cancelMemoTypeEdit() {
+            const memo = (allMemos || []).find(row => String(row[2] || '').trim() === activeMemoControlNumber);
+            const select = document.getElementById('memoInformationTypeSelect');
+            if (select && memo) select.value = String(memo[7] || 'Regular Memo').trim() || 'Regular Memo';
+            document.getElementById('memoInformationTypeEditor')?.classList.add('hidden');
+            document.getElementById('memoCategoryChangeBtn')?.classList.toggle('hidden', !activeMemoCanChangeType);
+            const feedback = document.getElementById('memoTypeFeedback');
+            if (feedback) feedback.textContent = '';
+        }
+
+        async function saveMemoTypeChange() {
+            const controlNumber = String(activeMemoControlNumber || '').trim();
+            const memo = (allMemos || []).find(row => String(row[2] || '').trim() === controlNumber);
+            const select = document.getElementById('memoInformationTypeSelect');
+            const saveButton = document.getElementById('memoTypeSaveBtn');
+            const cancelButton = document.getElementById('memoTypeCancelBtn');
+            const feedback = document.getElementById('memoTypeFeedback');
+            if (!activeMemoCanChangeType || !controlNumber || !memo || !select || !saveButton) return;
+            const memoType = String(select.value || '').trim();
+            if (!['Regular Memo', 'CSW (Complete Staff Work)'].includes(memoType)) {
+                if (feedback) feedback.textContent = 'Select a valid Memorandum Type.';
+                return;
+            }
+            saveButton.disabled = true;
+            saveButton.setAttribute('aria-busy', 'true');
+            if (cancelButton) cancelButton.disabled = true;
+            if (feedback) feedback.textContent = 'Saving memorandum type…';
+            try {
+                const result = await memoApi('update_memo_type', {controlNumber, memoType});
+                memo[7] = result.memoType || memoType;
+                updateMemoDataSyncVersion(result.memoVersion);
+                searchTable(true);
+
+                if (activeMemoControlNumber !== controlNumber) return;
+                const savedType = String(memo[7] || memoType).trim();
+                const isCsw = isCswMemoType(savedType);
+                activeMemoBarcode = String(memo[8] || '').trim();
+                setMemoInformationValue('memoInformationType', savedType);
+                document.getElementById('memoInformationTypeEditor')?.classList.add('hidden');
+                document.getElementById('memoCategoryChangeBtn')?.classList.toggle('hidden', !activeMemoCanChangeType);
+                if (feedback) feedback.textContent = result.unchanged ? 'The memorandum already has this category.' : 'Memorandum Type updated successfully.';
+
+                const barcodePanel = document.getElementById('memoBarcodePanel');
+                const generateButton = document.getElementById('memoBarcodeGenerateBtn');
+                const copyButton = document.getElementById('memoBarcodeCopyBtn');
+                const barcodeFeedback = document.getElementById('memoBarcodeFeedback');
+                if (barcodePanel) barcodePanel.classList.toggle('hidden', !isCsw);
+                if (generateButton) {
+                    generateButton.classList.add('hidden');
+                    generateButton.disabled = false;
+                    generateButton.innerHTML = '<i aria-hidden="true" class="fi fi-rr-barcode"></i><span>Generate Barcode</span>';
+                }
+                if (copyButton) copyButton.classList.toggle('hidden', !activeMemoBarcode);
+                setMemoInformationValue('memoBarcodeValue', activeMemoBarcode || 'Not generated');
+                setMemoInformationValue('memoBarcodeMeta', activeMemoBarcode ? [memo[9] ? `Generated: ${memo[9]}` : '', memo[10] ? `Generated by: ${memo[10]}` : ''].filter(Boolean).join(' · ') : '');
+                if (barcodeFeedback) barcodeFeedback.textContent = '';
+
+                // If the new type is CSW and has no barcode, retain the original
+                // server-authorized generation workflow without creating a barcode here.
+                if (isCsw && !activeMemoBarcode) {
+                    try {
+                        const context = await memoApi('get_memo_barcode_context');
+                        if (activeMemoControlNumber === controlNumber && generateButton && context.canGenerate && !activeMemoBarcode) generateButton.classList.remove('hidden');
+                    } catch (contextError) {
+                        if (activeMemoControlNumber === controlNumber && barcodeFeedback) barcodeFeedback.textContent = contextError.message || 'Barcode permission could not be verified.';
+                    }
+                }
+            } catch (error) {
+                if (activeMemoControlNumber === controlNumber && feedback) feedback.textContent = error.message || 'The memorandum type could not be updated.';
+            } finally {
+                saveButton.disabled = false;
+                saveButton.removeAttribute('aria-busy');
+                if (cancelButton) cancelButton.disabled = false;
             }
         }
 
         function closeMemoInformation() {
             document.getElementById('memoInformationModal')?.classList.add('hidden');
+            document.getElementById('memoInformationTypeEditor')?.classList.add('hidden');
+            document.getElementById('memoCategoryChangeBtn')?.classList.add('hidden');
             activeMemoControlNumber = '';
             activeMemoBarcode = '';
+            activeMemoCanChangeType = false;
         }
 
         async function generateMemoBarcode() {
