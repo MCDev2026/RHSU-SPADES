@@ -4339,9 +4339,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             if (!sections.some(s => s.toLowerCase() === 'ds to other office/unit')) {
                 sections.push('DS to Other Office/Unit');
             }
+            if (!sections.some(s => s.toLowerCase() === 'under restrictive custody')) {
+                sections.push('Under Restrictive Custody');
+            }
 
             select.innerHTML = '<option value="">Select Section...</option>' +
-                sections.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
+                sections.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('') +
+                '<option value="Others">Others</option>';
 
             if (current && sections.some(s => s.toLowerCase() === current.toLowerCase())) {
                 const match = sections.find(s => s.toLowerCase() === current.toLowerCase());
@@ -4688,6 +4692,17 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             togglePersonnelRemarksFields();
         }
 
+        function togglePersonnelSectionOther() {
+            const select = document.getElementById('pSection');
+            const field = document.getElementById('pSectionOtherField');
+            const input = document.getElementById('pSectionOther');
+            if (!select || !field || !input) return;
+            const show = select.value === 'Others';
+            field.classList.toggle('hidden', !show);
+            input.required = show;
+            if (!show) input.value = '';
+        }
+
         function openPersonnelModal() {
             if(!canPersonnelAction('list', 'add')) return customAlert("You do not have permission to add Personnel List entries.","Permission Denied");
             personnelEditNo = null;
@@ -4695,10 +4710,11 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const saveBtn = document.getElementById('personnelSaveBtn');
             if (!modal || !saveBtn) return customAlert('The Add Personnel form is unavailable. Please reload the page.', 'Form Error');
 
-            ['pLastName','pFirstName','pMiddleName','pQualifiers','pBadgeNumber','pDesignation','pContactNo','pAddress','pSchooling','pRemarksOther','pLeaveType'].forEach(id => {
+            ['pLastName','pFirstName','pMiddleName','pQualifiers','pBadgeNumber','pDesignation','pContactNo','pAddress','pSchooling','pRemarksOther','pLeaveType','pSectionOther'].forEach(id => {
                 const field = document.getElementById(id); if (field) field.value = '';
             });
             ['pRank','pSection','pRemarks'].forEach(id => { const field=document.getElementById(id); if(field) field.value=''; });
+            togglePersonnelSectionOther();
             document.getElementById('pStatus').value = 'Active';
             document.getElementById('pNo').value = 'Auto';
             document.getElementById('personnelModalTitle').innerText = 'Add Personnel';
@@ -4726,6 +4742,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             document.getElementById('pBadgeNumber').value=p.badgeNumber||'';
             document.getElementById('pDesignation').value=p.designation||'';
             document.getElementById('pSection').value=p.section||'';
+            const sectionOther = document.getElementById('pSectionOther');
+            if (sectionOther) sectionOther.value = '';
+            togglePersonnelSectionOther();
             document.getElementById('pStatus').value=p.status||'Active';
             document.getElementById('pContactNo').value=p.contactNo||'';
             document.getElementById('pAddress').value=p.address||'';
@@ -4779,13 +4798,16 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 qualifiers:document.getElementById('pQualifiers').value.trim(),
                 badgeNumber:document.getElementById('pBadgeNumber').value.trim(),
                 designation:document.getElementById('pDesignation').value.trim(),
-                section:document.getElementById('pSection').value.trim(),
+                section:(document.getElementById('pSection').value === 'Others'
+                    ? document.getElementById('pSectionOther').value.trim()
+                    : document.getElementById('pSection').value.trim()),
                 status:document.getElementById('pStatus').value || 'Active',
                 contactNo:document.getElementById('pContactNo').value.trim(),
                 address:document.getElementById('pAddress').value.trim(),
                 remarks:getPersonnelRemarksPayload()
             };
             if(!payload.rank||!payload.lastName||!payload.firstName) return customAlert("Rank, Last Name and First Name are required.","Validation Error");
+            if (document.getElementById('pSection').value === 'Others' && !payload.section) return customAlert("Please specify the Section / Unit.","Validation Error");
             if (document.getElementById('pRemarks').value === 'On-Leave' && !document.getElementById('pLeaveType').value) return customAlert("Please select the Leave Type.","Validation Error");
             if (document.getElementById('pRemarks').value === 'Schooling/Seminar' && !document.getElementById('pSchooling').value.trim()) return customAlert("Please specify the schooling/seminar.","Validation Error");
             if (document.getElementById('pRemarks').value === 'Others' && !document.getElementById('pRemarksOther').value.trim()) return customAlert("Please encode the remarks.","Validation Error");

@@ -1660,7 +1660,7 @@
 <div class="personnel-form-section-title personnel-form-section-spaced">ASSIGNMENT AND CONTACT</div>
 <div class="personnel-form-grid">
 <label class="personnel-field" for="pSection"><span>Section / Unit</span>
-<select id="pSection">
+<select id="pSection" onchange="togglePersonnelSectionOther()">
 <option value="">Select Section...</option>
 <option value="Admin Section">Admin Section</option>
 <option value="General Services Section">General Services Section</option>
@@ -1668,7 +1668,13 @@
 <option value="Base Police">Base Police</option>
 <option value="Detached Service">Detached Service</option>
 <option value="DS to Other Office/Unit">DS to Other Office/Unit</option>
+<option value="Under Restrictive Custody">Under Restrictive Custody</option>
+<option value="Others">Others</option>
 </select>
+</label>
+<label class="personnel-field hidden" for="pSectionOther" id="pSectionOtherField">
+<span>Specify Section <b>*</b></span>
+<input id="pSectionOther" maxlength="120" placeholder="Enter section / unit" type="text"/>
 </label>
 <label class="personnel-field" for="pStatus"><span>Personnel Status</span>
 <select id="pStatus" onchange="togglePersonnelRemarksFields()">
