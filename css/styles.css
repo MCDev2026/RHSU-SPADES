@@ -13595,6 +13595,9 @@ body.dark-mode {
 #tabPersonnel .personnel-recap-panel.is-collapsed .personnel-recap-toggle { width:32px; min-height:130px; margin:0; padding:9px 4px; flex-direction:column; justify-content:center; }
 #tabPersonnel .personnel-recap-panel.is-collapsed .personnel-recap-toggle span { writing-mode:vertical-rl; transform:rotate(180deg); }
 .personnel-address-cell { max-width:260px; min-width:150px; white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
+#personnelTablesContainer .detached-service-personnel-table { min-width:1280px; }
+#personnelTablesContainer .personnel-mother-unit-heading, #personnelTablesContainer .personnel-mother-unit-cell { min-width:145px; }
+#personnelTablesContainer .personnel-mother-unit-cell { white-space:normal; overflow-wrap:anywhere; }
 #personnelTablesContainer .personnel-data-table .personnel-remarks-heading, #personnelTablesContainer .personnel-data-table .personnel-remarks-cell { min-width:130px; }
 #personnelTablesContainer .personnel-data-table .personnel-archived-date-heading, #personnelTablesContainer .personnel-data-table .personnel-archived-date-cell { min-width:130px; }
 @media (max-width:1100px) {
@@ -15090,3 +15093,13 @@ body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compli
   animation:none !important;
 }
 body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compliance-modal-close:focus-visible { outline:2px solid var(--primary) !important; outline-offset:2px !important; }
+#personnelTablesContainer .detached-service-personnel-table th:nth-child(10),
+#personnelTablesContainer .detached-service-personnel-table td:nth-child(10) { width:10%; text-align:left; }
+#personnelTablesContainer .detached-service-personnel-table th:nth-child(11),
+#personnelTablesContainer .detached-service-personnel-table td:nth-child(11) { width:7%; text-align:center; }
+#personnelTablesContainer .detached-service-personnel-table th:nth-child(12),
+#personnelTablesContainer .detached-service-personnel-table td:nth-child(12) { width:8%; }
+#personnelTablesContainer .detached-service-personnel-table th:nth-child(13),
+#personnelTablesContainer .detached-service-personnel-table td:nth-child(13) { width:10%; }
+#personnelTablesContainer .detached-service-personnel-table th:nth-child(14),
+#personnelTablesContainer .detached-service-personnel-table td:nth-child(14) { width:11%; }

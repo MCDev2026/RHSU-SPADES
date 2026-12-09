@@ -1667,6 +1667,7 @@
 <option value="Special Services Band">Special Services Band</option>
 <option value="Base Police">Base Police</option>
 <option value="Detached Service">Detached Service</option>
+<option value="Detached Personnel">Detached Personnel</option>
 <option value="DS to Other Office/Unit">DS to Other Office/Unit</option>
 <option value="Under Restrictive Custody">Under Restrictive Custody</option>
 <option value="Others">Others</option>
@@ -1675,6 +1676,10 @@
 <label class="personnel-field hidden" for="pSectionOther" id="pSectionOtherField">
 <span>Specify Section <b>*</b></span>
 <input id="pSectionOther" maxlength="120" placeholder="Enter section / unit" type="text"/>
+</label>
+<label class="personnel-field hidden" for="pMotherUnit" id="pMotherUnitField">
+<span>Mother Unit</span>
+<input id="pMotherUnit" maxlength="160" placeholder="Enter mother unit" type="text"/>
 </label>
 <label class="personnel-field" for="pStatus"><span>Personnel Status</span>
 <select id="pStatus" onchange="togglePersonnelRemarksFields()">

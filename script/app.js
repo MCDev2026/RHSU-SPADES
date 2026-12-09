@@ -4217,7 +4217,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const sectionCounts = {};
             const detachedRankCounts = {};
             const dsOtherRankCounts = {};
-            const isDetached = p => String(p.section || '').trim().toLowerCase() === 'detached service';
+            const isDetached = p => isDetachedPersonnelSection(p.section);
             const isDsOther = p => String(p.section || '').trim().toLowerCase() === 'ds to other office/unit';
 
             // Detached Service and DS to Other Office/Unit personnel are intentionally
@@ -4336,6 +4336,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             if (!sections.some(s => s.toLowerCase() === 'detached service')) {
                 sections.push('Detached Service');
             }
+            if (!sections.some(s => s.toLowerCase() === 'detached personnel')) {
+                sections.push('Detached Personnel');
+            }
             if (!sections.some(s => s.toLowerCase() === 'ds to other office/unit')) {
                 sections.push('DS to Other Office/Unit');
             }
@@ -4359,7 +4362,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const status = document.getElementById('personnelStatusFilter')?.value || '';
             const section = document.getElementById('personnelSectionFilter')?.value || '';
             const matches = p => {
-                const text = [p.no,p.rank,p.lastName,p.firstName,p.middleName,p.qualifiers,p.designation,p.section,p.status,p.contactNo,p.address,p.remarks,p.badgeNumber]
+                const text = [p.no,p.rank,p.lastName,p.firstName,p.middleName,p.qualifiers,p.designation,p.section,p.motherUnit,p.status,p.contactNo,p.address,p.remarks,p.badgeNumber]
                     .join(' ').toLowerCase();
                 const sectionValue = String(p.section || '').trim();
                 return (!q || text.includes(q)) &&
@@ -4380,7 +4383,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const status = document.getElementById('personnelStatusFilter')?.value || '';
             const section = document.getElementById('personnelSectionFilter')?.value || '';
             const matches = p => {
-                const text = [p.no,p.rank,p.lastName,p.firstName,p.middleName,p.qualifiers,p.designation,p.section,p.status,p.contactNo,p.address,p.remarks,p.badgeNumber]
+                const text = [p.no,p.rank,p.lastName,p.firstName,p.middleName,p.qualifiers,p.designation,p.section,p.motherUnit,p.status,p.contactNo,p.address,p.remarks,p.badgeNumber]
                     .map(value => String(value == null ? '' : value)).join(' ').toLowerCase();
                 const sectionValue = String(p.section || '').trim();
                 return (!q || text.includes(q)) &&
@@ -4401,7 +4404,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             active.forEach(person => {
                 const sectionName = String(person.section || '').trim() || 'Unspecified';
                 const normalized = sectionName.toLowerCase();
-                if (normalized === 'detached service') { detached.push(person); return; }
+                if (isDetachedPersonnelSection(sectionName)) { detached.push(person); return; }
                 if (normalized === 'ds to other office/unit') { dsOther.push(person); return; }
                 if (!groups.has(sectionName)) groups.set(sectionName, []);
                 groups.get(sectionName).push(person);
@@ -4431,16 +4434,16 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const button = document.getElementById('personnelDownloadExcelBtn');
             if (button) { button.disabled = true; button.setAttribute('aria-busy','true'); }
             try {
-                const headers = ['Record Type','Section Group','No.','Rank','Last Name','First Name','Middle Name','Qualifiers','Badge Number','Designation','Section','Status','Contact No.','Address','Remarks','Archived Date'];
+                const headers = ['Record Type','Section Group','No.','Rank','Last Name','First Name','Middle Name','Qualifiers','Badge Number','Designation','Section','Mother Unit','Status','Contact No.','Address','Remarks','Archived Date'];
                 const rows = exportRows.map(({person:p,groupName,archived,displayNo}) => [
                     archived ? 'Archived' : 'Current List', groupName, displayNo, p.rank || '', p.lastName || '', p.firstName || '', p.middleName || '', p.qualifiers || '',
-                    p.badgeNumber || '', p.designation || '', p.section || '', p.status || (archived ? 'Archived' : 'Active'), p.contactNo || '', p.address || '',
+                    p.badgeNumber || '', p.designation || '', p.section || '', p.motherUnit || '', p.status || (archived ? 'Archived' : 'Active'), p.contactNo || '', p.address || '',
                     archived ? '' : (p.remarks || ''), archived ? (p.archivedDate || '') : ''
                 ]);
                 const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
                 const result = await downloadSpadesExcelWorkbook({
                     title:'RHSU Personnel List', sheetName:'Personnel List', fileName:`RHSU_Personnel_List_${today}.xlsx`,
-                    headers, rows, widths:[16,28,8,12,20,20,20,18,18,26,28,16,18,34,28,18]
+                    headers, rows, widths:[16,28,8,12,20,20,20,18,18,26,28,24,16,18,34,28,18]
                 });
                 customAlert(`${result.rowCount} personnel record(s) exported successfully. The workbook follows the current filters and displayed section order.`, 'Excel Download');
             } catch (error) {
@@ -4478,7 +4481,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             sortedRows.forEach(p => {
                 const section = String(p.section || '').trim() || 'Unspecified';
                 const secLower = section.toLowerCase();
-                if (secLower === 'detached service') {
+                if (isDetachedPersonnelSection(section)) {
                     detached.push(p);
                     return;
                 }
@@ -4506,6 +4509,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 // Restore controls are shown only to Alpha Admin and Admin users who
                 // pass the same personnel-management permission check used elsewhere.
                 const showRestoreAction = archived && canPersonnelAction('list', 'add');
+                const hasMotherUnitColumn = !archived && isDetachedPersonnelSection(title);
                 const bodyHtml = dataRows.map((p, index) => {
                     const clickAction = archived ? `onclick="openArchivedPersonnelDetails(${Number(p.archiveRow)})"` : `onclick="openPersonnelProfile(${Number(p.no)})"`;
                     const recordKey = archived ? Number(p.archiveRow) : Number(p.no);
@@ -4524,6 +4528,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                         <td>${escapeHtml(p.badgeNumber || '')}</td>
                         <td>${escapeHtml(p.designation)}</td>
                         <td>${escapeHtml(p.section)}</td>
+                        ${hasMotherUnitColumn ? `<td class="personnel-mother-unit-cell" title="${escapeAttr(p.motherUnit || 'Not Provided')}">${escapeHtml(p.motherUnit || '—')}</td>` : ''}
                         <td><span style="font-weight:600;color:${archived ? 'var(--danger)' : 'var(--success)'};">${escapeHtml(p.status || (archived ? 'Archived' : 'Active'))}</span></td>
                         <td>${escapeHtml(p.contactNo)}</td>
                         <td class="personnel-address-cell" title="${escapeAttr(p.address || 'Not Provided')}">${escapeHtml(p.address || 'Not Provided')}</td>
@@ -4538,10 +4543,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 const scrollKey = archived ? 'personnel-archived' : 'personnel-active-' + String(title || 'section').toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 return `<h3 style="margin-top:25px;margin-bottom:10px;color:${archived ? 'var(--danger)' : 'var(--primary)'};font-size:16px;">${escapeHtml(title)}</h3>
                 <div class="table-wrapper" data-spades-scroll-key="${escapeAttr(scrollKey)}" style="margin-bottom:20px;margin-top:0;">
-                    <table class="personnel-data-table${archived ? ' archived-personnel-table' : ''}">
+                    <table class="personnel-data-table${archived ? ' archived-personnel-table' : ''}${hasMotherUnitColumn ? ' detached-service-personnel-table' : ''}">
                         <thead><tr>
                             <th>No.</th><th>Rank</th><th>Last Name</th><th>First Name</th><th>Middle Name</th>
-                            <th>Qualifiers</th><th>Badge Number</th><th>Designation</th><th>Section</th><th>Status</th><th>Contact No.</th><th>Address</th>
+                            <th>Qualifiers</th><th>Badge Number</th><th>Designation</th><th>Section</th>${hasMotherUnitColumn ? '<th class="personnel-mother-unit-heading">Mother Unit</th>' : ''}<th>Status</th><th>Contact No.</th><th>Address</th>
                             ${extraHeader}
                         </tr></thead>
                         <tbody>${bodyHtml}</tbody>
@@ -4692,6 +4697,22 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             togglePersonnelRemarksFields();
         }
 
+        function isDetachedPersonnelSection(value) {
+            const section = String(value || '').trim().toLowerCase();
+            return section === 'detached service' || section === 'detached personnel';
+        }
+
+        function togglePersonnelMotherUnitField() {
+            const select = document.getElementById('pSection');
+            const field = document.getElementById('pMotherUnitField');
+            const input = document.getElementById('pMotherUnit');
+            if (!select || !field || !input) return;
+            const show = isDetachedPersonnelSection(select.value);
+            field.classList.toggle('hidden', !show);
+            input.disabled = !show;
+            if (!show) input.value = '';
+        }
+
         function togglePersonnelSectionOther() {
             const select = document.getElementById('pSection');
             const field = document.getElementById('pSectionOtherField');
@@ -4701,6 +4722,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             field.classList.toggle('hidden', !show);
             input.required = show;
             if (!show) input.value = '';
+            togglePersonnelMotherUnitField();
         }
 
         function openPersonnelModal() {
@@ -4710,7 +4732,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const saveBtn = document.getElementById('personnelSaveBtn');
             if (!modal || !saveBtn) return customAlert('The Add Personnel form is unavailable. Please reload the page.', 'Form Error');
 
-            ['pLastName','pFirstName','pMiddleName','pQualifiers','pBadgeNumber','pDesignation','pContactNo','pAddress','pSchooling','pRemarksOther','pLeaveType','pSectionOther'].forEach(id => {
+            ['pLastName','pFirstName','pMiddleName','pQualifiers','pBadgeNumber','pDesignation','pContactNo','pAddress','pSchooling','pRemarksOther','pLeaveType','pSectionOther','pMotherUnit'].forEach(id => {
                 const field = document.getElementById(id); if (field) field.value = '';
             });
             ['pRank','pSection','pRemarks'].forEach(id => { const field=document.getElementById(id); if(field) field.value=''; });
@@ -4745,6 +4767,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const sectionOther = document.getElementById('pSectionOther');
             if (sectionOther) sectionOther.value = '';
             togglePersonnelSectionOther();
+            const motherUnit = document.getElementById('pMotherUnit');
+            if (motherUnit) motherUnit.value = p.motherUnit || '';
             document.getElementById('pStatus').value=p.status||'Active';
             document.getElementById('pContactNo').value=p.contactNo||'';
             document.getElementById('pAddress').value=p.address||'';
@@ -4801,6 +4825,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 section:(document.getElementById('pSection').value === 'Others'
                     ? document.getElementById('pSectionOther').value.trim()
                     : document.getElementById('pSection').value.trim()),
+                motherUnit:isDetachedPersonnelSection(document.getElementById('pSection').value)
+                    ? document.getElementById('pMotherUnit').value.trim() : '',
                 status:document.getElementById('pStatus').value || 'Active',
                 contactNo:document.getElementById('pContactNo').value.trim(),
                 address:document.getElementById('pAddress').value.trim(),
@@ -5524,11 +5550,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const canEditStatus = canPersonnelAction('list', 'edit');
             const name = `${p.rank || ''} ${p.firstName || ''} ${p.middleName || ''} ${p.lastName || ''}`.replace(/\s+/g, ' ').trim();
             document.getElementById('archivedPersonnelDetailsName').textContent = name || 'Archived Personnel';
-            document.getElementById('archivedPersonnelDetailsContent').innerHTML = [
-                ['Designation', p.designation], ['Section', p.section], ['Contact', p.contactNo],
-                ['Address', p.address || 'Not Provided'],
+            const archivedDetails = [
+                ['Designation', p.designation], ['Section', p.section],
+                ...(isDetachedPersonnelSection(p.section) ? [['Mother Unit', p.motherUnit]] : []),
+                ['Contact', p.contactNo], ['Address', p.address || 'Not Provided'],
                 ['Archived Date', p.archivedDate], ['Archived By', p.archivedBy], ['Archive Note', p.archiveAction]
-            ].map(([label, value]) => `<div class="activity-detail-field"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || '—')}</strong></div>`).join('');
+            ];
+            document.getElementById('archivedPersonnelDetailsContent').innerHTML = archivedDetails
+                .map(([label, value]) => `<div class="activity-detail-field"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || '—')}</strong></div>`).join('');
             const statusSelect = document.getElementById('archivedPersonnelStatus');
             const statuses = ['Active', 'Resigned', 'Deceased', 'Dismissed', 'Suspended', 'Reassigned'];
             statusSelect.innerHTML = statuses.map(status => `<option value="${status}"${status === (p.status || 'Active') ? ' selected' : ''}>${status}</option>`).join('');
@@ -5786,9 +5815,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const summary = dashboardSummaryCache;
             const organicPersonnel = summary ? null : (allPersonnel || []).filter(p => {
                 const section = String(p.section || '').trim().toLowerCase();
-                return section !== 'detached service' && section !== 'ds to other office/unit';
+                return !isDetachedPersonnelSection(section) && section !== 'ds to other office/unit';
             });
-            const detachedPersonnel = summary ? null : (allPersonnel || []).filter(p => String(p.section || '').trim().toLowerCase() === 'detached service');
+            const detachedPersonnel = summary ? null : (allPersonnel || []).filter(p => isDetachedPersonnelSection(p.section));
             const dsOtherPersonnel = summary ? null : (allPersonnel || []).filter(p => String(p.section || '').trim().toLowerCase() === 'ds to other office/unit');
             const totalMemos = summary ? Number(summary.memos?.total || 0) : allMemos.length;
             const totalPersonnel = summary ? Number(summary.personnel?.total || 0) : (organicPersonnel.length + detachedPersonnel.length + dsOtherPersonnel.length);
@@ -7694,7 +7723,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 const opts = [];
                 allPersonnel.forEach(p => {
                     const s = String(p.section || '').trim().toLowerCase();
-                    if (s === 'detached service') return;
+                    if (isDetachedPersonnelSection(s)) return;
                     const n = personnelFullName(p);
                     if (n && !seen[n]) { seen[n] = true; opts.push('<option value="' + escapeAttr(n) + '">'); }
                 });
@@ -7743,7 +7772,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 .map((p, origIdx) => ({ p: p, origIdx: origIdx }))
                 .filter(x => {
                     const s = String(x.p.section || '').trim().toLowerCase();
-                    return s !== 'detached service';
+                    return !isDetachedPersonnelSection(s);
                 })
                 .sort((a, b) => {
                     const va = rankOrder[String(a.p.rank || '').trim().toUpperCase()] || 99;
@@ -7871,7 +7900,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const personnel = allPersonnel
                 .filter(p => {
                     const s = String(p.section || '').trim().toLowerCase();
-                    return s !== 'detached service';
+                    return !isDetachedPersonnelSection(s);
                 })
                 .sort((a, b) => (rankOrder[String(a.rank||'').toUpperCase()]||99) - (rankOrder[String(b.rank||'').toUpperCase()]||99) || String(a.lastName||'').localeCompare(String(b.lastName||'')));
             const escCsv = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
@@ -9385,11 +9414,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 ['Full Name', [p.firstName, p.middleName, p.lastName, p.qualifiers].filter(Boolean).join(' ') || '—'],
                 ['Designation', p.designation || '—'],
                 ['Section', p.section || '—'],
+                ...(isDetachedPersonnelSection(p.section) ? [['Mother Unit', p.motherUnit || '—']] : []),
                 ['Contact Number', p.contactNo || '—'],
                 ['Address', p.address || 'Not Provided'],
                 ['Remarks', p.remarks || '—']
             ];
-            const profileRowIcons = ['fi-rr-id-badge', 'fi-rr-user', 'fi-rr-address-book', 'fi-rr-building-user', 'fi-rr-users-alt', 'fi-rr-comment-alt', 'fi-rr-home', 'fi-rr-list'];
+            const profileRowIcons = ['fi-rr-id-badge', 'fi-rr-user', 'fi-rr-address-book', 'fi-rr-building-user', 'fi-rr-users-alt', ...(isDetachedPersonnelSection(p.section) ? ['fi-rr-building-user'] : []), 'fi-rr-comment-alt', 'fi-rr-home', 'fi-rr-list'];
             body.innerHTML = rows.map(([label, value], i) => `<div class="profile-card-row"><span class="profile-card-row-icon" aria-hidden="true"><i class="fi ${profileRowIcons[i] || 'fi-rr-info'}"></i></span><span class="profile-card-row-label">${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`).join('');
             const editButton = document.getElementById('profileCardEditBtn');
             const archiveButton = document.getElementById('profileCardArchiveBtn');
