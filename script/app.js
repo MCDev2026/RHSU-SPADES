@@ -420,6 +420,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
         }
 
         let adminUsersCache = [];
+        let pendingAdminRecoveryUsername = '';
+        let spadesAccountRecoveryState = { username:'', resetToken:'', busy:false, resendInterval:0 };
         let alphaAdminConfigLoaded = false;
         let pendingAdminAction = null;
         let actionTargetControl = null;
@@ -2136,7 +2138,199 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             return 'I can help explain SPADES workflows for memos, personnel, Duty Office, Activity Management, profile settings, and Users Chat. For account permissions or official records, rely on the data shown in the portal and your office guidance.';
         }
 
-        function toggleAuthViews(viewId) { document.getElementById('loginPage').classList.add('hidden'); document.getElementById('registerPage').classList.add('hidden'); document.getElementById('appLayout').classList.add('hidden'); document.getElementById('mainTopBar').classList.add('hidden'); document.getElementById(viewId).classList.remove('hidden'); }
+        function toggleAuthViews(viewId) {
+            ['loginPage','registerPage','recoveryPage'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+            document.getElementById('appLayout')?.classList.add('hidden');
+            document.getElementById('mainTopBar')?.classList.add('hidden');
+            document.getElementById(viewId)?.classList.remove('hidden');
+        }
+
+        function clearAccountRecoveryState() {
+            if (spadesAccountRecoveryState.resendInterval) window.clearInterval(spadesAccountRecoveryState.resendInterval);
+            spadesAccountRecoveryState = { username:'', resetToken:'', busy:false, resendInterval:0 };
+            ['recoveryUsername','recoveryEmail','recoveryCode','recoveryNewCredential','recoveryConfirmCredential'].forEach(id => {
+                const field = document.getElementById(id); if (field) { field.value = ''; field.disabled = false; }
+            });
+            ['recoveryRequestStep','recoveryVerifyStep','recoveryResetStep'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', id !== 'recoveryRequestStep'));
+            ['recoveryRequestBtn','recoveryVerifyBtn','recoveryResetBtn','recoveryResendBtn'].forEach(id => {
+                const button = document.getElementById(id);
+                if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+            });
+            const resend = document.getElementById('recoveryResendBtn');
+            if (resend) resend.textContent = 'Resend verification code';
+            const description = document.getElementById('recoveryStepDescription');
+            if (description) description.textContent = 'Enter your username and the email address registered to your SPADES account.';
+            const hint = document.getElementById('recoveryCredentialHint');
+            if (hint) hint.textContent = 'PIN must contain exactly six digits.';
+            const pinRadio = document.querySelector('input[name="recoveryType"][value="pin"]');
+            if (pinRadio) pinRadio.checked = true;
+            document.getElementById('recoveryCredentialStrength')?.classList.add('hidden');
+            const strengthBar = document.getElementById('recoveryCredentialStrengthBar');
+            if (strengthBar) { strengthBar.style.width = '0%'; strengthBar.removeAttribute('data-level'); }
+            const strengthText = document.getElementById('recoveryCredentialStrengthText');
+            if (strengthText) strengthText.textContent = 'Password strength';
+        }
+
+        function openAccountRecovery() {
+            clearAccountRecoveryState();
+            toggleAuthViews('recoveryPage');
+            window.setTimeout(() => document.getElementById('recoveryUsername')?.focus(), 0);
+        }
+
+        function cancelAccountRecovery() {
+            clearAccountRecoveryState();
+            toggleAuthViews('loginPage');
+        }
+
+        function setAccountRecoveryStep(step) {
+            const ids = {request:'recoveryRequestStep',verify:'recoveryVerifyStep',reset:'recoveryResetStep'};
+            Object.entries(ids).forEach(([key,id]) => document.getElementById(id)?.classList.toggle('hidden', key !== step));
+            const description = document.getElementById('recoveryStepDescription');
+            if (description) description.textContent = step === 'request'
+                ? 'Enter your username and the email address registered to your SPADES account.'
+                : step === 'verify' ? 'Enter the verification code sent to the registered email address, if the account details matched.'
+                : 'Choose a new PIN or password. Your previous sessions will be signed out after the reset.';
+        }
+
+        function startRecoveryResendCooldown() {
+            const button = document.getElementById('recoveryResendBtn');
+            if (!button) return;
+            if (spadesAccountRecoveryState.resendInterval) window.clearInterval(spadesAccountRecoveryState.resendInterval);
+            const endAt = Date.now() + 60000;
+            const update = () => {
+                const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+                button.disabled = remaining > 0;
+                button.textContent = remaining > 0 ? `Resend available in ${remaining}s` : 'Resend verification code';
+                if (!remaining && spadesAccountRecoveryState.resendInterval) {
+                    window.clearInterval(spadesAccountRecoveryState.resendInterval);
+                    spadesAccountRecoveryState.resendInterval = 0;
+                }
+            };
+            update();
+            spadesAccountRecoveryState.resendInterval = window.setInterval(update, 1000);
+        }
+
+        async function requestAccountRecovery(isResend = false) {
+            if (spadesAccountRecoveryState.busy) return;
+            const username = String(document.getElementById('recoveryUsername')?.value || '').trim();
+            const email = String(document.getElementById('recoveryEmail')?.value || '').trim();
+            if (!username || !email) return customAlert('Enter your username and registered email address.', 'Account Recovery');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return customAlert('Enter a valid email address.', 'Account Recovery');
+            const button = document.getElementById(isResend ? 'recoveryResendBtn' : 'recoveryRequestBtn');
+            if (button) { button.disabled = true; button.setAttribute('aria-busy','true'); }
+            spadesAccountRecoveryState.busy = true;
+            try {
+                const response = await fetch(API_URL, {method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'request_account_recovery',username,email})});
+                const result = await response.json();
+                if (!response.ok || !result || !result.success) throw new Error('The recovery request could not be processed. Check the connection and try again.');
+                spadesAccountRecoveryState.username = username;
+                const note = document.getElementById('recoveryDeliveryNote');
+                if (note) note.textContent = result.message || 'If the account is eligible and the registered email address matches, a verification code will be sent. Check the inbox and spam folder.';
+                setAccountRecoveryStep('verify');
+                startRecoveryResendCooldown();
+                if (!isResend) window.setTimeout(() => document.getElementById('recoveryCode')?.focus(), 0);
+            } catch (error) {
+                customAlert(error.message || 'Unable to process the recovery request. Please try again.', 'Account Recovery');
+                if (button) button.disabled = false;
+            } finally {
+                spadesAccountRecoveryState.busy = false;
+                if (button) button.removeAttribute('aria-busy');
+                if (button && !isResend && document.getElementById('recoveryRequestStep')?.classList.contains('hidden')) button.disabled = false;
+            }
+        }
+
+        async function verifyAccountRecovery() {
+            if (spadesAccountRecoveryState.busy) return;
+            const username = spadesAccountRecoveryState.username || String(document.getElementById('recoveryUsername')?.value || '').trim();
+            const codeField = document.getElementById('recoveryCode');
+            const code = String(codeField?.value || '').trim();
+            if (!/^\d{8}$/.test(code)) return customAlert('Enter the 8-digit verification code.', 'Account Recovery');
+            const button = document.getElementById('recoveryVerifyBtn');
+            if (button) { button.disabled = true; button.setAttribute('aria-busy','true'); }
+            spadesAccountRecoveryState.busy = true;
+            try {
+                const response = await fetch(API_URL, {method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verify_account_recovery',username,code})});
+                const result = await response.json();
+                if (!response.ok || !result || !result.success || !result.resetToken) throw new Error(result?.error || 'The verification code is invalid or expired. Request a new code.');
+                spadesAccountRecoveryState.resetToken = String(result.resetToken);
+                if (codeField) codeField.value = '';
+                if (spadesAccountRecoveryState.resendInterval) window.clearInterval(spadesAccountRecoveryState.resendInterval);
+                spadesAccountRecoveryState.resendInterval = 0;
+                setAccountRecoveryStep('reset');
+                setRecoveryCredentialType('pin');
+                window.setTimeout(() => document.getElementById('recoveryNewCredential')?.focus(), 0);
+            } catch (error) {
+                if (codeField) { codeField.value = ''; codeField.focus(); }
+                customAlert(error.message || 'The verification code could not be verified.', 'Account Recovery');
+            } finally {
+                spadesAccountRecoveryState.busy = false;
+                if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+            }
+        }
+
+        function setRecoveryCredentialType(type) {
+            const pin = String(type || 'pin').toLowerCase() !== 'password';
+            const radio = document.querySelector(`input[name="recoveryType"][value="${pin ? 'pin' : 'password'}"]`);
+            if (radio) radio.checked = true;
+            const first = document.getElementById('recoveryNewCredential');
+            const second = document.getElementById('recoveryConfirmCredential');
+            [first,second].forEach(field => {
+                if (!field) return;
+                field.value = '';
+                field.maxLength = 128;
+                if (pin) field.setAttribute('inputmode','numeric'); else field.removeAttribute('inputmode');
+                field.placeholder = pin ? (field === first ? 'Create a new 6-digit PIN' : 'Confirm your 6-digit PIN') : (field === first ? 'Create a password (10+ characters)' : 'Confirm your new password');
+            });
+            const hint = document.getElementById('recoveryCredentialHint');
+            if (hint) hint.textContent = pin ? 'PIN must contain exactly six digits.' : 'Password must be 10–128 characters and contain at least three character types.';
+            updateRecoveryPasswordStrength();
+        }
+
+        function updateRecoveryPasswordStrength() {
+            const passwordMode = document.querySelector('input[name="recoveryType"]:checked')?.value === 'password';
+            const wrap = document.getElementById('recoveryCredentialStrength');
+            if (!wrap) return;
+            wrap.classList.toggle('hidden', !passwordMode);
+            if (!passwordMode) return;
+            const value = String(document.getElementById('recoveryNewCredential')?.value || '');
+            const checks = [value.length >= 10, value.length >= 14, /[a-z]/.test(value), /[A-Z]/.test(value), /\d/.test(value), /[^A-Za-z0-9]/.test(value)];
+            const score = checks.filter(Boolean).length;
+            const bar = document.getElementById('recoveryCredentialStrengthBar');
+            const text = document.getElementById('recoveryCredentialStrengthText');
+            if (bar) { bar.style.width = Math.round(score / checks.length * 100) + '%'; bar.dataset.level = score < 3 ? 'weak' : score < 5 ? 'moderate' : 'strong'; }
+            if (text) text.textContent = value.length === 0 ? 'Password strength' : score < 3 ? 'Weak password' : score < 5 ? 'Moderate password' : 'Strong password';
+        }
+
+        async function resetRecoveredCredential() {
+            if (spadesAccountRecoveryState.busy) return;
+            const type = document.querySelector('input[name="recoveryType"]:checked')?.value || 'pin';
+            const credential = String(document.getElementById('recoveryNewCredential')?.value || '');
+            const confirm = String(document.getElementById('recoveryConfirmCredential')?.value || '');
+            if (!spadesAccountRecoveryState.resetToken) return customAlert('Your recovery session is missing or expired. Request a new verification code.', 'Account Recovery');
+            if (credential !== confirm) return customAlert('The new credential and confirmation do not match.', 'Account Recovery');
+            if (type === 'pin' && !/^\d{6}$/.test(credential)) return customAlert('A PIN must contain exactly six digits.', 'Account Recovery');
+            if (type === 'password' && (credential.length < 10 || credential.length > 128 || [/[a-z]/.test(credential),/[A-Z]/.test(credential),/\d/.test(credential),/[^A-Za-z0-9]/.test(credential)].filter(Boolean).length < 3)) return customAlert('Use a password of 10–128 characters with at least three character types.', 'Account Recovery');
+            const button = document.getElementById('recoveryResetBtn');
+            if (button) { button.disabled = true; button.setAttribute('aria-busy','true'); }
+            spadesAccountRecoveryState.busy = true;
+            try {
+                const response = await fetch(API_URL, {method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'reset_account_credential',username:spadesAccountRecoveryState.username,newCredential:credential,credentialType:type,resetToken:spadesAccountRecoveryState.resetToken})});
+                const result = await response.json();
+                if (!response.ok || !result || !result.success) throw new Error(result?.error || 'The credential reset could not be completed.');
+                const recoveredUsername = spadesAccountRecoveryState.username;
+                clearAccountRecoveryState();
+                toggleAuthViews('loginPage');
+                const userInput = document.getElementById('loginUsername');
+                if (userInput) userInput.value = recoveredUsername;
+                customAlert(result.message || 'Your credential has been reset. Log in using the new credential.', 'Account Recovery Successful');
+            } catch (error) {
+                customAlert(error.message || 'The credential reset could not be completed. Request a new recovery code.', 'Account Recovery');
+            } finally {
+                spadesAccountRecoveryState.busy = false;
+                if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+            }
+        }
+
         function isAlphaAdminLoginName(value) { const configured = String(ALPHA_ADMIN_NAME || '').trim(); return !!configured && String(value || '').trim().toLowerCase() === configured.toLowerCase(); }
         function syncAlphaAdminLoginCredentialField() {
             const input = document.getElementById('loginCredential');
@@ -2958,6 +3152,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 document.getElementById('appBrand').innerText = 'REGIONAL HEADQUARTERS SUPPORT UNIT';
                 document.getElementById('loginPage').classList.add('hidden');
                 document.getElementById('registerPage').classList.add('hidden');
+                document.getElementById('recoveryPage')?.classList.add('hidden');
                 document.getElementById('appLayout').classList.remove('hidden');
                 document.getElementById('mainTopBar').classList.remove('hidden');
                 // User Management is visible only to the configured Alpha Admin.
@@ -3482,6 +3677,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                     const action = pendingAdminAction; pendingAdminAction = null;
                     if (action === 'open_mgmt') showAdminMgmtTab();
                     else if (action === 'backup_manager') openSpadesBackupManager();
+                    else if (action === 'admin_account_recovery') openAdminAccountRecovery(pendingAdminRecoveryUsername);
                 } else { customAlert(data.error || 'Incorrect Alpha Admin credential.', 'Error'); input.value = ''; }
             } catch (error) { customAlert('Could not verify Alpha Admin credentials. Check the connection.', 'Error'); input.value = ''; }
             finally { input.disabled = false; const verifyButton = document.getElementById('verifyAdminButton'); if (verifyButton) { verifyButton.disabled = false; verifyButton.textContent = 'Verify and Continue'; } }
@@ -3602,7 +3798,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
             const statusOf = user => String(user.status || 'Active').trim().toLowerCase();
             const setValue = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
             setValue('umTotalUsers', users.length);
-            setValue('umActiveUsers', users.filter(user => statusOf(user) !== 'pending').length);
+            setValue('umActiveUsers', users.filter(user => statusOf(user) === 'active').length);
             setValue('umPendingUsers', users.filter(user => statusOf(user) === 'pending').length);
             setValue('umAdminUsers', users.filter(user => String(user.role || '') === 'Admin').length);
         }
@@ -3634,7 +3830,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 const roleOptions = `<option value="Regular User" ${role === 'Regular User' ? 'selected' : ''}>Regular User</option><option value="Admin" ${role === 'Admin' ? 'selected' : ''}>Admin</option>`;
                 const accessButton = `<button type="button" class="um-action-link um-access-icon-btn" data-um-action="access" data-username="${safeUser}" title="Configure allowed page access" aria-label="Configure allowed page access for ${safeUser}"><i class="fi fi-rr-settings-sliders" aria-hidden="true"></i></button>`;
                 const restrictButton = isPending ? '' : `<button type="button" class="um-mini-btn um-access-icon-btn ${restricted ? 'um-mini-danger' : 'um-mini-neutral'}" data-um-action="restrict" data-restrict="${restricted ? 'false' : 'true'}" data-username="${safeUser}" title="${restricted ? 'Remove read-only restriction' : 'Restrict to read-only access'}" aria-label="${restricted ? 'Remove read-only restriction' : 'Restrict to read-only access'} for ${safeUser}"><i class="fi ${restricted ? 'fi-rr-unlock' : 'fi-rr-lock'}" aria-hidden="true"></i></button>`;
-                const primaryActions = isPending ? `<button type="button" class="um-mini-btn um-mini-success" data-um-action="approve" data-username="${safeUser}">Approve</button><button type="button" class="um-mini-btn um-mini-danger" data-um-action="reject" data-username="${safeUser}">Reject</button>` : `<button type="button" class="um-mini-btn um-mini-danger" data-um-action="delete" data-username="${safeUser}">Delete account</button>`;
+                const isActive = statusText.trim().toLowerCase() === 'active';
+                const isAlphaTarget = String(ALPHA_ADMIN_NAME || '').trim().toLowerCase() === username.toLowerCase();
+                const resetCredentialButton = isActive && !isAlphaTarget ? `<button type="button" class="um-mini-btn um-mini-neutral" data-um-action="admin-recovery" data-username="${safeUser}" title="Alpha Admin-assisted account recovery" aria-label="Reset credential for ${safeUser}"><i class="fi fi-rr-key" aria-hidden="true"></i> Reset credential</button>` : '';
+                const primaryActions = isPending ? `<button type="button" class="um-mini-btn um-mini-success" data-um-action="approve" data-username="${safeUser}">Approve</button><button type="button" class="um-mini-btn um-mini-danger" data-um-action="reject" data-username="${safeUser}">Reject</button>` : `${resetCredentialButton}<button type="button" class="um-mini-btn um-mini-danger" data-um-action="delete" data-username="${safeUser}">Delete account</button>`;
                 return `<tr>
                     <td><div class="um-account-cell"><span class="um-account-avatar">${escapeHtml(String((name || username).trim().charAt(0) || 'U').toUpperCase())}</span><div class="um-account-copy"><button type="button" class="um-account-name" data-um-action="view-profile" data-username="${safeUser}">${escapeHtml(name)}</button><span>${escapeHtml(rank || 'Personnel account')}</span></div></div></td>
                     <td><span class="um-username">@${escapeHtml(username)}</span></td>
@@ -3657,12 +3856,91 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx42FXBvP2w42kl5XO9ICUA
                 else if (action === 'approve') processApproval(username, 'approve_user');
                 else if (action === 'reject') processApproval(username, 'reject_user');
                 else if (action === 'delete') adminDeleteUser(username);
+                else if (action === 'admin-recovery') openAdminAccountRecovery(username);
             });
             adminUsersTbody.addEventListener('change', event => {
                 const control = event.target.closest('[data-um-action="role"]');
                 if (control) changeUserRole(control.getAttribute('data-username') || '', control.value);
             });
         }
+        function openAdminAccountRecovery(username) {
+            const target = adminUsersCache.find(user => String(user.username || '').toLowerCase() === String(username || '').toLowerCase());
+            if (!isAlphaAdmin() || !target || String(target.status || '').trim().toLowerCase() !== 'active' || String(username || '').trim().toLowerCase() === String(ALPHA_ADMIN_NAME || '').trim().toLowerCase()) {
+                return customAlert('Only Alpha Admin may recover an existing active non-Alpha-Admin account.', 'Permission Denied');
+            }
+            if (!hasFreshAlphaStepUp()) {
+                pendingAdminRecoveryUsername = String(target.username || '');
+                pendingAdminAction = 'admin_account_recovery';
+                const title = document.getElementById('adminCredentialTitle');
+                const description = document.getElementById('adminCredentialDescription');
+                if (title) title.textContent = 'Verify Alpha Admin';
+                if (description) description.textContent = 'Confirm your Alpha Admin credential before resetting another user’s account credential.';
+                const input = document.getElementById('adminPassInput');
+                if (input) { input.value = ''; input.disabled = false; input.focus(); }
+                document.getElementById('adminModal')?.classList.remove('hidden');
+                return;
+            }
+            const targetInput = document.getElementById('adminRecoveryTarget');
+            if (targetInput) targetInput.value = String(target.username || '');
+            ['adminRecoveryCredential','adminRecoveryConfirm','adminRecoveryReason'].forEach(id => { const field=document.getElementById(id); if (field) field.value=''; });
+            const type = document.getElementById('adminRecoveryType'); if (type) type.value = 'pin';
+            setAdminRecoveryCredentialType();
+            const modal = document.getElementById('adminAccountRecoveryModal');
+            modal?.classList.remove('hidden');
+            window.SPADESModalStack?.bringToFront(modal);
+        }
+
+        function closeAdminAccountRecovery() {
+            document.getElementById('adminAccountRecoveryModal')?.classList.add('hidden');
+            ['adminRecoveryTarget','adminRecoveryCredential','adminRecoveryConfirm','adminRecoveryReason'].forEach(id => { const field=document.getElementById(id); if (field) field.value=''; });
+            const button = document.getElementById('adminRecoverySubmitBtn');
+            if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+            pendingAdminRecoveryUsername = '';
+            window.SPADESModalStack?.refresh();
+        }
+
+        function setAdminRecoveryCredentialType() {
+            const type = String(document.getElementById('adminRecoveryType')?.value || 'pin').toLowerCase();
+            const pin = type === 'pin';
+            ['adminRecoveryCredential','adminRecoveryConfirm'].forEach(id => {
+                const field = document.getElementById(id); if (!field) return;
+                field.value = ''; field.maxLength = 128;
+                field.placeholder = pin ? (id === 'adminRecoveryCredential' ? 'Enter new 6-digit PIN' : 'Confirm new 6-digit PIN') : (id === 'adminRecoveryCredential' ? 'Enter new password (10+ characters)' : 'Confirm new password');
+            });
+        }
+
+        async function submitAdminAccountRecovery() {
+            if (!hasFreshAlphaStepUp()) {
+                const expiredTarget = String(document.getElementById('adminRecoveryTarget')?.value || '').trim();
+                closeAdminAccountRecovery();
+                openAdminAccountRecovery(expiredTarget);
+                return;
+            }
+            const targetUsername = String(document.getElementById('adminRecoveryTarget')?.value || '').trim();
+            const type = String(document.getElementById('adminRecoveryType')?.value || 'pin').toLowerCase();
+            const credential = String(document.getElementById('adminRecoveryCredential')?.value || '');
+            const confirm = String(document.getElementById('adminRecoveryConfirm')?.value || '');
+            const reason = String(document.getElementById('adminRecoveryReason')?.value || '').trim();
+            if (!targetUsername || !reason) return customAlert('Target account and reason are required.', 'Account Recovery');
+            if (credential !== confirm) return customAlert('The new credential and confirmation do not match.', 'Account Recovery');
+            if (type === 'pin' && !/^\d{6}$/.test(credential)) return customAlert('A PIN must contain exactly six digits.', 'Account Recovery');
+            if (type === 'password' && (credential.length < 10 || credential.length > 128 || [/[a-z]/.test(credential),/[A-Z]/.test(credential),/\d/.test(credential),/[^A-Za-z0-9]/.test(credential)].filter(Boolean).length < 3)) return customAlert('Use a password of 10–128 characters with at least three character types.', 'Account Recovery');
+            const button = document.getElementById('adminRecoverySubmitBtn');
+            if (button) { button.disabled = true; button.setAttribute('aria-busy','true'); }
+            try {
+                const response = await fetch(API_URL, {method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'admin_reset_user_credential',userName:localStorage.getItem('loggedInUser') || '',adminToken:sessionAdminPass,targetUsername,newCredential:credential,credentialType:type,reason})});
+                const result = await response.json();
+                if (!response.ok || !result || !result.success) throw new Error(result?.error || 'Administrative account recovery was rejected.');
+                closeAdminAccountRecovery();
+                customAlert(result.message || 'The account credential was reset and all sessions were revoked.', 'Account Recovery Complete');
+                await loadAdminUsers();
+            } catch (error) {
+                customAlert(error.message || 'Administrative account recovery failed.', 'Account Recovery Error');
+            } finally {
+                if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+            }
+        }
+
         function changeUserRole(username, newRole) {
             customConfirm(`Set role for ${username} to ${newRole === 'Admin' ? 'Admin' : 'Regular User'}?`, async confirmed => {
                 if (!confirmed) { loadAdminUsers(); return; }

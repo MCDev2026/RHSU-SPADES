@@ -95,7 +95,39 @@
 <i aria-hidden="true" class="fi fi-rr-sign-in-alt spades-ui-icon"></i><span class="rhsu-login-submit-label">LOG IN</span>
 </button>
 <div class="rhsu-login-create">New user? <span class="link" onclick="toggleAuthViews('registerPage')">Create an Account</span></div>
+<div class="rhsu-login-recovery"><button class="rhsu-link-button" onclick="openAccountRecovery()" type="button">Forgot PIN / Password?</button></div>
 </section>
+</div>
+<div class="auth-container glass-panel hidden" id="recoveryPage">
+  <div class="rhsu-recovery-header">
+    <div class="rhsu-login-form-kicker">SECURE ACCOUNT ACCESS</div>
+    <h2>Account Recovery</h2>
+    <p id="recoveryStepDescription">Enter your username and the email address registered to your SPADES account.</p>
+  </div>
+  <section id="recoveryRequestStep">
+    <div class="rhsu-login-field"><label for="recoveryUsername">Username</label><input autocomplete="username" id="recoveryUsername" maxlength="128" placeholder="Enter your username" type="text"/></div>
+    <div class="rhsu-login-field"><label for="recoveryEmail">Registered Email Address</label><input autocomplete="email" id="recoveryEmail" maxlength="254" placeholder="Enter your registered email" type="email"/></div>
+    <button class="rhsu-recovery-submit" id="recoveryRequestBtn" onclick="requestAccountRecovery(false)" type="button"><i aria-hidden="true" class="fi fi-rr-envelope"></i> Send Verification Code</button>
+  </section>
+  <section class="hidden" id="recoveryVerifyStep">
+    <div class="rhsu-recovery-note" id="recoveryDeliveryNote" aria-live="polite">If the account is eligible and the registered email matches, a verification code will be sent.</div>
+    <div class="rhsu-login-field"><label for="recoveryCode">8-Digit Verification Code</label><input autocomplete="one-time-code" inputmode="numeric" id="recoveryCode" maxlength="8" placeholder="Enter the 8-digit code" type="text"/></div>
+    <button class="rhsu-recovery-submit" id="recoveryVerifyBtn" onclick="verifyAccountRecovery()" type="button"><i aria-hidden="true" class="fi fi-rr-shield-check"></i> Verify Code</button>
+    <div class="rhsu-recovery-resend"><button class="rhsu-link-button" id="recoveryResendBtn" onclick="requestAccountRecovery(true)" type="button">Resend verification code</button></div>
+  </section>
+  <section class="hidden" id="recoveryResetStep">
+    <div class="rhsu-recovery-note">Verification successful. Set a new PIN or password for your account.</div>
+    <div class="rhsu-recovery-mode"><span>New credential type</span><div class="auth-type-toggle">
+      <label><input checked name="recoveryType" onchange="setRecoveryCredentialType('pin')" type="radio" value="pin"/> Set PIN</label>
+      <label><input name="recoveryType" onchange="setRecoveryCredentialType('password')" type="radio" value="password"/> Set Password</label>
+    </div></div>
+    <div class="rhsu-login-field"><label for="recoveryNewCredential">New PIN / Password</label><input autocomplete="new-password" id="recoveryNewCredential" maxlength="128" oninput="updateRecoveryPasswordStrength()" placeholder="Create a new 6-digit PIN" type="password"/></div>
+    <div aria-live="polite" class="rhsu-recovery-strength hidden" id="recoveryCredentialStrength"><div class="rhsu-recovery-strength-track"><span id="recoveryCredentialStrengthBar"></span></div><span id="recoveryCredentialStrengthText">Password strength</span></div>
+    <div class="rhsu-login-field"><label for="recoveryConfirmCredential">Confirm New PIN / Password</label><input autocomplete="new-password" id="recoveryConfirmCredential" maxlength="128" placeholder="Confirm your new credential" type="password"/></div>
+    <p class="rhsu-recovery-hint" id="recoveryCredentialHint">PIN must contain exactly six digits.</p>
+    <button class="rhsu-recovery-submit" id="recoveryResetBtn" onclick="resetRecoveredCredential()" type="button"><i aria-hidden="true" class="fi fi-rr-lock"></i> Reset Credential</button>
+  </section>
+  <div class="rhsu-recovery-footer"><button class="rhsu-link-button" onclick="cancelAccountRecovery()" type="button">Back to Login</button></div>
 </div>
 <div class="auth-container glass-panel hidden" id="registerPage">
 <h2>Create Account</h2>
@@ -2245,5 +2277,17 @@
 </div>
 </div>
 <script src="script/admin-proof-reader.js" defer></script>
+<div aria-labelledby="adminAccountRecoveryTitle" aria-modal="true" class="modal-overlay hidden" id="adminAccountRecoveryModal" role="dialog">
+  <div class="modal-content glass-panel modal-uniform-shell" style="max-width:520px;text-align:left;">
+    <header class="modal-uniform-header"><div class="modal-uniform-header-copy"><span class="modal-uniform-kicker">ALPHA ADMIN · ACCOUNT RECOVERY</span><h2 id="adminAccountRecoveryTitle">Reset User Credential</h2><p>Use only after verifying the account owner's identity through approved office procedures.</p></div><button aria-label="Close account recovery" class="action-btn icon-action-btn modal-uniform-close" onclick="closeAdminAccountRecovery()" title="Close" type="button"><i aria-hidden="true" class="fi fi-rr-cross-small"></i></button></header>
+    <div class="admin-recovery-warning">The new credential will immediately replace the current one and revoke all active sessions. Provide it to the account owner through an approved secure channel. Do not send it to an alternative email address.</div>
+    <div class="rhsu-login-field"><label for="adminRecoveryTarget">Target Account</label><input id="adminRecoveryTarget" readonly type="text"/></div>
+    <div class="rhsu-login-field"><label for="adminRecoveryType">New Credential Type</label><select id="adminRecoveryType" onchange="setAdminRecoveryCredentialType()"><option value="pin">Six-Digit PIN</option><option value="password">Password</option></select></div>
+    <div class="rhsu-login-field"><label for="adminRecoveryCredential">New PIN / Password</label><input autocomplete="new-password" id="adminRecoveryCredential" maxlength="128" placeholder="Enter new 6-digit PIN" type="password"/></div>
+    <div class="rhsu-login-field"><label for="adminRecoveryConfirm">Confirm New PIN / Password</label><input autocomplete="new-password" id="adminRecoveryConfirm" maxlength="128" placeholder="Confirm new credential" type="password"/></div>
+    <div class="rhsu-login-field"><label for="adminRecoveryReason">Reason for Administrative Recovery</label><textarea id="adminRecoveryReason" maxlength="300" placeholder="Document why the account recovery is necessary" rows="3"></textarea></div>
+    <div class="modal-uniform-footer"><button class="um-btn um-btn-secondary" onclick="closeAdminAccountRecovery()" type="button">Cancel</button><button class="um-btn um-btn-primary" id="adminRecoverySubmitBtn" onclick="submitAdminAccountRecovery()" type="button"><i class="fi fi-rr-key" aria-hidden="true"></i> Reset Credential</button></div>
+  </div>
+</div>
 </body>
 </html>
