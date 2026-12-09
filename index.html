@@ -60,59 +60,139 @@
 </button>
 </div>
 </div>
+<div aria-hidden="true" class="spades-auth-backdrop" id="spadesAuthBackdrop">
+  <div class="spades-auth-backdrop-grid"></div>
+  <span class="spades-auth-orb spades-auth-orb-one"></span>
+  <span class="spades-auth-orb spades-auth-orb-two"></span>
+</div>
+
 <div class="auth-container glass-panel rhsu-login-shell" id="loginPage">
-<section aria-label="RHSU system information" class="rhsu-login-brand">
-<div class="rhsu-login-brand-inner">
-<img alt="RHSU Logo" class="rhsu-login-brand-logo" onerror="this.style.display='none'" src="images/RHSU Spades.webp"/>
-<div class="rhsu-login-kicker">RHSU OPERATIONS PORTAL</div>
-<h1>Regional Headquarters<br/>Support Unit</h1>
-<p>Services, Personnel, Activity, and Data Entry System.</p>
-<div class="rhsu-login-system-status"><span></span> System access portal</div>
+  <section aria-label="RHSU system information" class="rhsu-login-brand">
+    <div class="rhsu-login-brand-inner">
+      <div class="rhsu-login-brand-topline">
+        <span class="rhsu-login-brand-seal"><img alt="" src="images/RHSU Spades.webp" onerror="this.style.display='none'"/></span>
+        <span class="rhsu-login-kicker">REGIONAL HEADQUARTERS SUPPORT UNIT</span>
+      </div>
+      <div class="rhsu-login-brand-copy">
+        <div class="rhsu-login-brand-eyebrow">OFFICIAL OPERATIONS PORTAL</div>
+        <h1>RHSU <span>SPADES</span></h1>
+        <p>Services, Personnel, Activity, and Data Entry System.</p>
+      </div>
+      <div class="rhsu-login-feature-list" aria-label="System capabilities">
+        <div class="rhsu-login-feature"><i aria-hidden="true" class="fi fi-rr-shield-check"></i><span>Secure workspace</span></div>
+        <div class="rhsu-login-feature"><i aria-hidden="true" class="fi fi-rr-users-alt"></i><span>Personnel services</span></div>
+        <div class="rhsu-login-feature"><i aria-hidden="true" class="fi fi-rr-chart-line-up"></i><span>Activity and data management</span></div>
+      </div>
+      <div class="rhsu-login-system-status"><span></span><b>PORTAL ACCESS</b><em>Authorized users only</em></div>
+    </div>
+  </section>
+
+  <section aria-label="Login form" class="rhsu-login-form">
+    <div class="rhsu-auth-form-brand">
+      <img alt="RHSU SPADES" src="images/RHSU Spades.webp" onerror="this.style.display='none'"/>
+      <span>RHSU <b>SPADES</b></span>
+      <span class="rhsu-auth-form-brand-rule"></span>
+      <span class="rhsu-auth-secure-label"><i aria-hidden="true" class="fi fi-rr-lock"></i> SECURE SIGN IN</span>
+    </div>
+    <div class="rhsu-login-form-head">
+      <div class="rhsu-login-form-kicker">WELCOME BACK</div>
+      <h2>Sign in to your workspace</h2>
+      <p>Use your registered username and preferred credential.</p>
+    </div>
+    <div class="rhsu-login-mode">
+      <span>Choose sign-in method</span>
+      <div class="auth-type-toggle">
+        <label><input checked="" name="loginType" onchange="toggleInputType('loginCredential', 'pin')" type="radio" value="pin"/> <i aria-hidden="true" class="fi fi-rr-hashtag"></i> Use PIN</label>
+        <label><input name="loginType" onchange="toggleInputType('loginCredential', 'password')" type="radio" value="password"/> <i aria-hidden="true" class="fi fi-rr-key"></i> Use Password</label>
+      </div>
+    </div>
+    <div class="rhsu-login-field">
+      <label for="loginUsername">Username</label>
+      <div class="rhsu-auth-input-wrap"><i aria-hidden="true" class="fi fi-rr-user"></i><input autocomplete="username" id="loginUsername" onkeydown="if(event.key==='Enter'){event.preventDefault();loginUser();}" placeholder="Enter your username" type="text"/></div>
+    </div>
+    <div class="rhsu-login-field">
+      <label for="loginCredential">PIN / Password</label>
+      <div class="rhsu-auth-input-wrap"><i aria-hidden="true" class="fi fi-rr-lock"></i><input autocomplete="current-password" id="loginCredential" maxlength="128" onkeydown="if(event.key==='Enter'){event.preventDefault();loginUser();}" placeholder="Enter your PIN or password" type="password"/></div>
+    </div>
+    <div class="rhsu-login-utility-row">
+      <button class="rhsu-link-button rhsu-login-recovery-link" onclick="openAccountRecovery()" type="button"><i aria-hidden="true" class="fi fi-rr-life-ring"></i> Forgot PIN / Password?</button>
+    </div>
+    <button class="rhsu-login-submit" onclick="loginUser()" type="button" aria-label="Log in to SPADES">
+      <span class="rhsu-login-submit-label">SIGN IN TO SPADES</span><i aria-hidden="true" class="fi fi-rr-arrow-right"></i>
+    </button>
+    <div class="rhsu-login-create"><span>New to the portal?</span> <button class="rhsu-link-button" onclick="toggleAuthViews('registerPage')" type="button">Create an Account</button></div>
+    <div class="rhsu-login-form-foot"><i aria-hidden="true" class="fi fi-rr-shield-check"></i> Access is subject to account approval and assigned permissions.</div>
+  </section>
 </div>
-</section>
-<section aria-label="Login form" class="rhsu-login-form">
-<div class="rhsu-login-form-head">
-<div class="rhsu-login-form-kicker">WELCOME BACK</div>
-<h2>Sign in</h2>
-<p>Enter your credentials to continue.</p>
-</div>
-<div class="rhsu-login-mode">
-<span>Authentication</span>
-<div class="auth-type-toggle">
-<label><input checked="" name="loginType" onchange="toggleInputType('loginCredential', 'pin')" type="radio" value="pin"/> Use PIN</label>
-<label><input name="loginType" onchange="toggleInputType('loginCredential', 'password')" type="radio" value="password"/> Use Password</label>
-</div>
-</div>
-<div class="rhsu-login-field">
-<label for="loginUsername">Username</label>
-<input autocomplete="username" id="loginUsername" onkeydown="if(event.key==='Enter'){event.preventDefault();loginUser();}" placeholder="Enter Username" type="text"/>
-</div>
-<div class="rhsu-login-field">
-<label for="loginCredential">PIN / Password</label>
-<input autocomplete="current-password" id="loginCredential" maxlength="128" onkeydown="if(event.key==='Enter'){event.preventDefault();loginUser();}" placeholder="Enter your PIN or password" type="password"/>
-</div>
-<button class="rhsu-login-submit" onclick="loginUser()" type="button" aria-label="Log in to SPADES">
-<i aria-hidden="true" class="fi fi-rr-sign-in-alt spades-ui-icon"></i><span class="rhsu-login-submit-label">LOG IN</span>
-</button>
-<div class="rhsu-login-create">New user? <span class="link" onclick="toggleAuthViews('registerPage')">Create an Account</span></div>
-<div class="rhsu-login-recovery"><button class="rhsu-link-button" onclick="openAccountRecovery()" type="button">Forgot PIN / Password?</button></div>
-</section>
-</div>
-<div class="auth-container glass-panel hidden" id="recoveryPage">
-  <div class="rhsu-recovery-header">
-    <div class="rhsu-login-form-kicker">SECURE ACCOUNT ACCESS</div>
-    <h2>Account Recovery</h2>
-    <p id="recoveryStepDescription">Enter your username and the email address registered to your SPADES account.</p>
+
+<div class="auth-container glass-panel hidden" id="registerPage">
+  <header class="rhsu-register-header">
+    <div class="rhsu-register-brand-icon"><img alt="RHSU SPADES" src="images/RHSU Spades.webp" onerror="this.style.display='none'"/></div>
+    <div class="rhsu-register-heading-copy">
+      <div class="rhsu-register-kicker">NEW USER ENROLLMENT</div>
+      <h2>Create your account</h2>
+      <p>Provide your personnel information and create your sign-in credentials.</p>
+    </div>
+    <div class="rhsu-register-header-tag"><i aria-hidden="true" class="fi fi-rr-user-add"></i><span>REGISTRATION</span></div>
+  </header>
+
+  <div class="rhsu-register-section-heading"><span>Personnel information</span><small>Use your official personnel details.</small></div>
+  <div class="auth-grid rhsu-register-grid">
+    <div class="rhsu-register-field full-width">
+      <label for="regRank">Rank</label>
+      <select id="regRank">
+        <option value="">Select Rank...</option>
+        <option value="PBGEN">PBGEN</option><option value="PCOL">PCOL</option>
+        <option value="PLTCOL">PLTCOL</option><option value="PMAJ">PMAJ</option>
+        <option value="PCPT">PCPT</option><option value="PLT">PLT</option>
+        <option value="PEMS">PEMS</option><option value="PCMS">PCMS</option>
+        <option value="PSMS">PSMS</option><option value="PMSg">PMSg</option>
+        <option value="PSSg">PSSg</option><option value="PCpl">PCpl</option>
+        <option value="Pat">Pat</option><option value="NUP">NUP</option>
+      </select>
+    </div>
+    <div class="rhsu-register-field"><label for="regFirst">First Name</label><input id="regFirst" placeholder="First name" type="text"/></div>
+    <div class="rhsu-register-field"><label for="regMiddle">Middle Name</label><input id="regMiddle" placeholder="Middle name (optional)" type="text"/></div>
+    <div class="rhsu-register-field"><label for="regLast">Last Name</label><input id="regLast" placeholder="Last name" type="text"/></div>
+    <div class="rhsu-register-field"><label for="regQlf">Qualifiers</label><input id="regQlf" placeholder="e.g. Jr. (optional)" type="text"/></div>
+    <div class="rhsu-register-field full-width"><label for="regEmail">Registered Email Address</label><input autocomplete="email" id="regEmail" placeholder="name@example.com" type="email"/></div>
+    <div class="rhsu-register-field full-width"><label for="regUsername">Preferred Username</label><input autocomplete="username" id="regUsername" placeholder="Create a username" type="text"/></div>
   </div>
+
+  <div class="rhsu-register-section-heading rhsu-register-credentials-heading"><span>Sign-in credentials</span><small>Choose a six-digit PIN or a strong password.</small></div>
+  <div class="rhsu-register-credential-panel">
+    <div class="auth-type-toggle rhsu-register-type-toggle">
+      <label><input checked="" name="regType" onchange="toggleInputType('regCredential', 'pin')" type="radio" value="pin"/> <i aria-hidden="true" class="fi fi-rr-hashtag"></i> Set PIN</label>
+      <label><input name="regType" onchange="toggleInputType('regCredential', 'password')" type="radio" value="password"/> <i aria-hidden="true" class="fi fi-rr-key"></i> Set Password</label>
+    </div>
+    <div class="rhsu-register-field"><label for="regCredential">New PIN / Password</label><input autocomplete="new-password" id="regCredential" inputmode="numeric" maxlength="6" placeholder="Create a 6-digit PIN" type="password"/></div>
+    <p class="rhsu-register-hint"><i aria-hidden="true" class="fi fi-rr-info"></i> Your account will remain pending until reviewed and approved by an administrator.</p>
+  </div>
+
+  <button aria-label="Submit account registration" class="rhsu-register-submit" onclick="registerUser()" type="button"><span>SUBMIT REGISTRATION</span></button>
+  <div class="rhsu-register-footer"><span>Already have an account?</span><button class="rhsu-link-button" onclick="toggleAuthViews('loginPage')" type="button">Back to Login</button></div>
+</div>
+
+<div class="auth-container glass-panel hidden" id="recoveryPage">
+  <header class="rhsu-recovery-top">
+    <div class="rhsu-recovery-icon"><i aria-hidden="true" class="fi fi-rr-shield-check"></i></div>
+    <div class="rhsu-recovery-header">
+      <div class="rhsu-login-form-kicker">SECURE ACCOUNT SERVICES</div>
+      <h2>Recover your account</h2>
+      <p id="recoveryStepDescription">Enter your username and the email address registered to your SPADES account.</p>
+    </div>
+  </header>
+  <div class="rhsu-recovery-security-note"><i aria-hidden="true" class="fi fi-rr-envelope"></i><span>Verification instructions will be sent only to the email address registered to your SPADES account.</span></div>
+
   <section id="recoveryRequestStep">
-    <div class="rhsu-login-field"><label for="recoveryUsername">Username</label><input autocomplete="username" id="recoveryUsername" maxlength="128" placeholder="Enter your username" type="text"/></div>
-    <div class="rhsu-login-field"><label for="recoveryEmail">Registered Email Address</label><input autocomplete="email" id="recoveryEmail" maxlength="254" placeholder="Enter your registered email" type="email"/></div>
-    <button class="rhsu-recovery-submit" id="recoveryRequestBtn" onclick="requestAccountRecovery(false)" type="button"><i aria-hidden="true" class="fi fi-rr-envelope"></i> Send Verification Code</button>
+    <div class="rhsu-login-field"><label for="recoveryUsername">Username</label><div class="rhsu-auth-input-wrap"><i aria-hidden="true" class="fi fi-rr-user"></i><input autocomplete="username" id="recoveryUsername" maxlength="128" placeholder="Enter your username" type="text"/></div></div>
+    <div class="rhsu-login-field"><label for="recoveryEmail">Registered Email Address</label><div class="rhsu-auth-input-wrap"><i aria-hidden="true" class="fi fi-rr-envelope"></i><input autocomplete="email" id="recoveryEmail" maxlength="254" placeholder="Enter your registered email" type="email"/></div></div>
+    <button class="rhsu-recovery-submit" id="recoveryRequestBtn" onclick="requestAccountRecovery(false)" type="button"><i aria-hidden="true" class="fi fi-rr-paper-plane"></i> Send Verification Code</button>
   </section>
   <section class="hidden" id="recoveryVerifyStep">
     <div class="rhsu-recovery-note" id="recoveryDeliveryNote" aria-live="polite">If the account is eligible and the registered email matches, a verification code will be sent.</div>
-    <div class="rhsu-login-field"><label for="recoveryCode">8-Digit Verification Code</label><input autocomplete="one-time-code" inputmode="numeric" id="recoveryCode" maxlength="8" placeholder="Enter the 8-digit code" type="text"/></div>
-    <button class="rhsu-recovery-submit" id="recoveryVerifyBtn" onclick="verifyAccountRecovery()" type="button"><i aria-hidden="true" class="fi fi-rr-shield-check"></i> Verify Code</button>
+    <div class="rhsu-login-field"><label for="recoveryCode">8-Digit Verification Code</label><div class="rhsu-auth-input-wrap"><i aria-hidden="true" class="fi fi-rr-shield-check"></i><input autocomplete="one-time-code" inputmode="numeric" id="recoveryCode" maxlength="8" placeholder="Enter the 8-digit code" type="text"/></div></div>
+    <button class="rhsu-recovery-submit" id="recoveryVerifyBtn" onclick="verifyAccountRecovery()" type="button"><i aria-hidden="true" class="fi fi-rr-check-circle"></i> Verify Code</button>
     <div class="rhsu-recovery-resend"><button class="rhsu-link-button" id="recoveryResendBtn" onclick="requestAccountRecovery(true)" type="button">Resend verification code</button></div>
   </section>
   <section class="hidden" id="recoveryResetStep">
@@ -121,44 +201,15 @@
       <label><input checked name="recoveryType" onchange="setRecoveryCredentialType('pin')" type="radio" value="pin"/> Set PIN</label>
       <label><input name="recoveryType" onchange="setRecoveryCredentialType('password')" type="radio" value="password"/> Set Password</label>
     </div></div>
-    <div class="rhsu-login-field"><label for="recoveryNewCredential">New PIN / Password</label><input autocomplete="new-password" id="recoveryNewCredential" maxlength="128" oninput="updateRecoveryPasswordStrength()" placeholder="Create a new 6-digit PIN" type="password"/></div>
+    <div class="rhsu-login-field"><label for="recoveryNewCredential">New PIN / Password</label><div class="rhsu-auth-input-wrap"><i aria-hidden="true" class="fi fi-rr-lock"></i><input autocomplete="new-password" id="recoveryNewCredential" maxlength="128" oninput="updateRecoveryPasswordStrength()" placeholder="Create a new 6-digit PIN" type="password"/></div></div>
     <div aria-live="polite" class="rhsu-recovery-strength hidden" id="recoveryCredentialStrength"><div class="rhsu-recovery-strength-track"><span id="recoveryCredentialStrengthBar"></span></div><span id="recoveryCredentialStrengthText">Password strength</span></div>
-    <div class="rhsu-login-field"><label for="recoveryConfirmCredential">Confirm New PIN / Password</label><input autocomplete="new-password" id="recoveryConfirmCredential" maxlength="128" placeholder="Confirm your new credential" type="password"/></div>
+    <div class="rhsu-login-field"><label for="recoveryConfirmCredential">Confirm New PIN / Password</label><div class="rhsu-auth-input-wrap"><i aria-hidden="true" class="fi fi-rr-lock"></i><input autocomplete="new-password" id="recoveryConfirmCredential" maxlength="128" placeholder="Confirm your new credential" type="password"/></div></div>
     <p class="rhsu-recovery-hint" id="recoveryCredentialHint">PIN must contain exactly six digits.</p>
     <button class="rhsu-recovery-submit" id="recoveryResetBtn" onclick="resetRecoveredCredential()" type="button"><i aria-hidden="true" class="fi fi-rr-lock"></i> Reset Credential</button>
   </section>
-  <div class="rhsu-recovery-footer"><button class="rhsu-link-button" onclick="cancelAccountRecovery()" type="button">Back to Login</button></div>
+  <div class="rhsu-recovery-footer"><button class="rhsu-link-button" onclick="cancelAccountRecovery()" type="button"><i aria-hidden="true" class="fi fi-rr-arrow-left"></i> Back to Login</button></div>
 </div>
-<div class="auth-container glass-panel hidden" id="registerPage">
-<h2>Create Account</h2>
-<div class="auth-grid">
-<select class="full-width" id="regRank">
-<option value="">Select Rank...</option>
-<option value="PBGEN">PBGEN</option><option value="PCOL">PCOL</option>
-<option value="PLTCOL">PLTCOL</option><option value="PMAJ">PMAJ</option>
-<option value="PCPT">PCPT</option><option value="PLT">PLT</option>
-<option value="PEMS">PEMS</option><option value="PCMS">PCMS</option>
-<option value="PSMS">PSMS</option><option value="PMSg">PMSg</option>
-<option value="PSSg">PSSg</option><option value="PCpl">PCpl</option>
-<option value="Pat">Pat</option><option value="NUP">NUP</option>
-</select>
-<input id="regFirst" placeholder="First Name" type="text"/>
-<input id="regMiddle" placeholder="Middle Name" type="text"/>
-<input id="regLast" placeholder="Last Name" type="text"/>
-<input id="regQlf" placeholder="Qualifiers (e.g. Jr.)" type="text"/>
-<input class="full-width" id="regEmail" placeholder="Email Address" type="email"/>
-<input class="full-width" id="regUsername" placeholder="Username" type="text"/>
-<div class="full-width">
-<div class="auth-type-toggle" style="margin-bottom: 8px;">
-<label><input checked="" name="regType" onchange="toggleInputType('regCredential', 'pin')" type="radio" value="pin"/> Set PIN</label>
-<label><input name="regType" onchange="toggleInputType('regCredential', 'password')" type="radio" value="password"/> Set Password</label>
-</div>
-<input id="regCredential" inputmode="numeric" maxlength="6" placeholder="Create 6-Digit PIN" type="password"/>
-</div>
-</div>
-<button onclick="registerUser()" type="button">Register</button>
-<span class="link" onclick="toggleAuthViews('loginPage')">Back to Login</span>
-</div>
+
 <div class="app-layout hidden" id="appLayout">
 <aside class="sidebar" id="navSidebar">
 <div class="sidebar-header">

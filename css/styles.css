@@ -15143,3 +15143,345 @@ body #matrixComplianceInfoModal .matrix-compliance-modal-header > .matrix-compli
 .rhsu-recovery-strength-track span { display:block; width:0; height:100%; border-radius:inherit; background:#d97706; transition:width .16s ease; }
 .rhsu-recovery-strength-track span[data-level="moderate"] { background:#0d9488; }
 .rhsu-recovery-strength-track span[data-level="strong"] { background:#16a34a; }
+
+
+/* ========================================================================
+   RHSU SPADES AUTHENTICATION REDESIGN
+   Login, registration and account-recovery panels share a fixed viewport
+   center, consistent brand system, accessible fields and responsive scroll.
+   ======================================================================== */
+.spades-auth-backdrop {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:80;
+  overflow:hidden;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 14% 15%, rgba(35,112,190,.34), transparent 36%),
+    radial-gradient(ellipse at 88% 82%, rgba(13,148,136,.22), transparent 34%),
+    linear-gradient(135deg,#071426 0%,#0a1b33 48%,#0b2740 100%);
+}
+body:has(#loginPage:not(.hidden)) .spades-auth-backdrop,
+body:has(#registerPage:not(.hidden)) .spades-auth-backdrop,
+body:has(#recoveryPage:not(.hidden)) .spades-auth-backdrop { display:block; }
+.spades-auth-backdrop-grid {
+  position:absolute; inset:0; opacity:.17;
+  background-image:linear-gradient(rgba(148,190,225,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(148,190,225,.16) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 92%);
+}
+.spades-auth-orb { position:absolute; display:block; border-radius:50%; filter:blur(2px); opacity:.42; }
+.spades-auth-orb-one { width:460px;height:460px;left:-190px;bottom:-260px;border:1px solid rgba(103,198,255,.24);box-shadow:0 0 0 42px rgba(103,198,255,.025),0 0 0 86px rgba(103,198,255,.02); }
+.spades-auth-orb-two { width:360px;height:360px;right:-160px;top:-190px;border:1px solid rgba(45,212,191,.24);box-shadow:0 0 0 38px rgba(45,212,191,.025),0 0 0 78px rgba(45,212,191,.02); }
+
+#loginPage.rhsu-login-shell,
+#registerPage.auth-container,
+#recoveryPage.auth-container {
+  position:fixed !important;
+  top:50% !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:auto !important;
+  transform:translate(-50%,-50%) !important;
+  margin:0 !important;
+  z-index:91 !important;
+  box-sizing:border-box;
+  max-height:calc(100dvh - 36px);
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(100,116,139,.55) transparent;
+}
+#loginPage.rhsu-login-shell::after,
+#registerPage.auth-container::after { display:none !important; }
+#loginPage.rhsu-login-shell {
+  width:min(960px,calc(100vw - 44px));
+  max-width:960px;
+  min-height:560px;
+  max-height:calc(100dvh - 40px);
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  padding:0;
+  overflow:hidden auto;
+  border:1px solid rgba(190,218,244,.42) !important;
+  border-radius:28px !important;
+  background:#f8fbff !important;
+  box-shadow:0 35px 100px rgba(0,8,24,.48),0 0 0 1px rgba(255,255,255,.08) !important;
+  text-align:left;
+}
+#loginPage .rhsu-login-brand {
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+  display:flex !important;
+  align-items:stretch;
+  justify-content:center;
+  padding:0;
+  color:#fff;
+  background:
+    radial-gradient(circle at 72% 14%,rgba(65,180,219,.24),transparent 32%),
+    linear-gradient(150deg,#0a1d39 0%,#123e70 52%,#075e68 100%) !important;
+}
+#loginPage .rhsu-login-brand::before {
+  content:"";position:absolute;width:380px;height:380px;right:-220px;top:12%;border:1px solid rgba(169,224,255,.20);border-radius:50%;box-shadow:0 0 0 36px rgba(169,224,255,.035),0 0 0 76px rgba(169,224,255,.025);pointer-events:none;
+}
+#loginPage .rhsu-login-brand::after {
+  content:"";position:absolute;width:250px;height:250px;left:-150px;bottom:-100px;border:1px solid rgba(98,226,211,.22);border-radius:50%;box-shadow:0 0 0 28px rgba(98,226,211,.035);pointer-events:none;
+}
+#loginPage .rhsu-login-brand-inner {
+  position:relative;z-index:1;width:100%;max-width:none;min-height:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  padding:clamp(30px,4vw,52px);text-align:left;
+}
+.rhsu-login-brand-topline { display:flex;align-items:center;gap:12px;min-width:0; }
+.rhsu-login-brand-seal { display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;padding:5px;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
+.rhsu-login-brand-seal img { width:100%;height:100%;object-fit:contain; }
+#loginPage .rhsu-login-kicker { margin:0;color:#bfe8ff;font-size:9px;line-height:1.5;letter-spacing:1.35px;font-weight:850; }
+.rhsu-login-brand-copy { margin:auto 0;padding:38px 0 32px; }
+.rhsu-login-brand-eyebrow { margin-bottom:12px;color:#83d9e7;font-size:10px;font-weight:850;letter-spacing:2.2px; }
+#loginPage .rhsu-login-brand h1 { margin:0 0 14px;color:#fff;font-size:clamp(36px,4vw,52px);line-height:1;letter-spacing:-1.8px;font-weight:900;text-align:left; }
+#loginPage .rhsu-login-brand h1 span { color:#71d9d5; }
+#loginPage .rhsu-login-brand p { max-width:340px;margin:0;color:rgba(232,244,255,.82);font-size:14px;line-height:1.75;text-align:left; }
+.rhsu-login-feature-list { display:grid;gap:12px;width:100%;max-width:330px;padding:18px 0 20px;border-top:1px solid rgba(211,236,255,.16); }
+.rhsu-login-feature { display:flex;align-items:center;gap:11px;color:#e3f4ff;font-size:12px;font-weight:650; }
+.rhsu-login-feature i { display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border:1px solid rgba(150,222,240,.20);border-radius:9px;background:rgba(99,194,222,.12);color:#79e1e4;font-size:13px; }
+#loginPage .rhsu-login-system-status { display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;margin:0;padding-top:17px;border-top:1px solid rgba(211,236,255,.13);color:#e4f4ff;font-size:10px;letter-spacing:.8px; }
+#loginPage .rhsu-login-system-status span { width:7px;height:7px;flex:0 0 7px;background:#44e0b3;box-shadow:0 0 0 4px rgba(68,224,179,.13),0 0 12px rgba(68,224,179,.5); }
+#loginPage .rhsu-login-system-status b { font-size:9px;letter-spacing:1.1px; }
+#loginPage .rhsu-login-system-status em { margin-left:auto;color:rgba(218,239,255,.62);font-size:10px;font-style:normal;letter-spacing:0; }
+#loginPage .rhsu-login-form {
+  align-self:stretch;min-width:0;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(30px,4vw,54px);background:linear-gradient(180deg,#fff 0%,#f7faff 100%);
+}
+.rhsu-auth-form-brand { display:flex;align-items:center;gap:9px;margin-bottom:32px;color:#213c5d;font-size:11px;font-weight:850;letter-spacing:.9px; }
+.rhsu-auth-form-brand img { display:block;width:30px;height:30px;object-fit:contain; }
+.rhsu-auth-form-brand b { color:#176d96; }
+.rhsu-auth-form-brand-rule { height:1px;flex:1;background:#dfe8f2;margin-left:5px; }
+.rhsu-auth-secure-label { display:flex;align-items:center;gap:5px;color:#71849b;font-size:9px;letter-spacing:.7px;white-space:nowrap; }
+#loginPage .rhsu-login-form-head { margin-bottom:25px; }
+#loginPage .rhsu-login-form-kicker { margin-bottom:9px;color:#148c9c;font-size:9px;letter-spacing:1.8px;font-weight:900; }
+#loginPage .rhsu-login-form h2 { margin:0 0 8px;color:#132943;font-size:clamp(24px,2.6vw,31px);line-height:1.14;letter-spacing:-.8px;font-weight:850; }
+#loginPage .rhsu-login-form-head p { margin:0;color:#72839a;font-size:12px;line-height:1.6; }
+#loginPage .rhsu-login-mode { margin:0 0 19px;padding:13px 14px;border:1px solid #e0e9f2;border-radius:13px;background:#f6f9fd; }
+#loginPage .rhsu-login-mode > span { margin-bottom:9px;color:#526981;font-size:10px;font-weight:850;letter-spacing:.55px;text-transform:uppercase; }
+#loginPage .rhsu-login-form .auth-type-toggle { justify-content:flex-start;gap:7px;margin:0; }
+#loginPage .rhsu-login-form .auth-type-toggle label,
+#registerPage .auth-type-toggle label,
+#recoveryPage .auth-type-toggle label {
+  display:inline-flex;align-items:center;gap:7px;min-height:34px;margin:0;padding:7px 11px;border:1px solid #dce6f0;border-radius:9px;background:#fff;color:#536981;font-size:11px;font-weight:750;cursor:pointer;transition:border-color .16s ease,background .16s ease,color .16s ease;
+}
+#loginPage .auth-type-toggle label:has(input:checked),
+#registerPage .auth-type-toggle label:has(input:checked),
+#recoveryPage .auth-type-toggle label:has(input:checked) { border-color:#8ccbd5;background:#eaf7f8;color:#116b7a; }
+#loginPage .auth-type-toggle input,
+#registerPage .auth-type-toggle input,
+#recoveryPage .auth-type-toggle input { width:13px;height:13px;margin:0;accent-color:#0f8798; }
+#loginPage .rhsu-login-field { margin-bottom:16px; }
+#loginPage .rhsu-login-field label,
+#recoveryPage .rhsu-login-field label,
+#registerPage .rhsu-register-field label { display:block;margin:0 0 7px;color:#354e68;font-size:11px;font-weight:800;letter-spacing:.15px; }
+.rhsu-auth-input-wrap { position:relative;min-width:0; }
+.rhsu-auth-input-wrap > i { position:absolute;left:14px;top:50%;z-index:1;transform:translateY(-50%);color:#8ba0b5;font-size:14px;pointer-events:none; }
+.rhsu-auth-input-wrap input { display:block;width:100%;min-width:0;min-height:47px;margin:0;padding:11px 13px 11px 42px;border:1px solid #dce6f0;border-radius:11px;outline:none;background:#fbfdff;color:#18324e;font-size:13px;box-sizing:border-box;box-shadow:inset 0 1px 2px rgba(19,41,67,.025);transition:border-color .16s ease,box-shadow .16s ease,background .16s ease; }
+.rhsu-auth-input-wrap input::placeholder { color:#a1afbd; }
+.rhsu-auth-input-wrap input:focus { border-color:#58aebb;background:#fff;box-shadow:0 0 0 3px rgba(36,160,174,.13); }
+#loginPage .rhsu-login-utility-row { display:flex;justify-content:flex-end;margin:-4px 0 15px; }
+.rhsu-login-recovery-link { display:inline-flex;align-items:center;gap:6px;font-size:11px !important;color:#177c8c !important; }
+#loginPage .rhsu-login-submit,
+#registerPage .rhsu-register-submit,
+#recoveryPage .rhsu-recovery-submit {
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:0;padding:12px 17px;border:1px solid #155f86;border-radius:11px;background:linear-gradient(105deg,#174f83 0%,#176f91 58%,#0c8b84 100%);color:#fff;font-size:12px;font-weight:900;letter-spacing:.65px;box-shadow:0 9px 20px rgba(18,94,132,.20);cursor:pointer;transition:filter .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+#loginPage .rhsu-login-submit:hover,
+#registerPage .rhsu-register-submit:hover,
+#recoveryPage .rhsu-recovery-submit:hover { filter:brightness(1.06);box-shadow:0 12px 24px rgba(18,94,132,.25);transform:translateY(-1px); }
+#loginPage .rhsu-login-submit i,
+#registerPage .rhsu-register-submit i { font-size:14px; }
+#loginPage .rhsu-login-create { display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:22px;color:#78899d;font-size:11px; }
+#loginPage .rhsu-login-create .rhsu-link-button { font-size:11px; }
+.rhsu-link-button { display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 5px;border:0;background:transparent;color:#177c8c;font:inherit;font-size:11px;font-weight:850;cursor:pointer; }
+.rhsu-link-button:hover { color:#0f596d;text-decoration:underline;background:transparent;box-shadow:none !important; }
+.rhsu-login-form-foot { display:flex;align-items:center;justify-content:center;gap:7px;margin-top:23px;padding-top:15px;border-top:1px solid #e8eef5;color:#93a2b3;font-size:9px;line-height:1.5;text-align:center; }
+.rhsu-login-form-foot i { color:#31969c;font-size:12px; }
+
+/* Registration panel */
+#registerPage.auth-container {
+  width:min(700px,calc(100vw - 40px));max-width:700px;max-height:calc(100dvh - 36px);overflow-y:auto;
+  padding:clamp(22px,3vw,34px);border:1px solid rgba(190,218,244,.55) !important;border-radius:23px !important;
+  background:linear-gradient(180deg,#fff 0%,#f7faff 100%) !important;color:#18324e;text-align:left;
+  box-shadow:0 35px 100px rgba(0,8,24,.48),0 0 0 1px rgba(255,255,255,.08) !important;
+}
+.rhsu-register-header { display:flex;align-items:center;gap:15px;margin:0 0 23px;padding:0 0 20px;border-bottom:1px solid #e5edf5; }
+.rhsu-register-brand-icon { display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;padding:7px;border:1px solid #dceaf1;border-radius:17px;background:linear-gradient(145deg,#edf7fb,#f8fcff); }
+.rhsu-register-brand-icon img { width:100%;height:100%;object-fit:contain; }
+.rhsu-register-heading-copy { min-width:0;flex:1; }
+.rhsu-register-kicker { margin-bottom:5px;color:#168394;font-size:9px;font-weight:900;letter-spacing:1.55px; }
+#registerPage .rhsu-register-heading-copy h2 { margin:0 0 5px;color:#142d49;font-size:25px;line-height:1.15;letter-spacing:-.7px;font-weight:900; }
+.rhsu-register-heading-copy p { margin:0;color:#75869a;font-size:11px;line-height:1.55; }
+.rhsu-register-header-tag { display:flex;align-items:center;gap:6px;flex:0 0 auto;padding:8px 10px;border:1px solid #deebf1;border-radius:9px;background:#f3f9fb;color:#537184;font-size:8px;font-weight:900;letter-spacing:.7px; }
+.rhsu-register-header-tag i { color:#19899a;font-size:12px; }
+.rhsu-register-section-heading { display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px; }
+.rhsu-register-section-heading span { color:#24415e;font-size:11px;font-weight:900;letter-spacing:.4px; }
+.rhsu-register-section-heading small { color:#93a1b1;font-size:9px;text-align:right; }
+#registerPage .rhsu-register-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 13px;text-align:left; }
+#registerPage .rhsu-register-field { min-width:0; }
+#registerPage .rhsu-register-field.full-width { grid-column:1/-1; }
+#registerPage .rhsu-register-field input,
+#registerPage .rhsu-register-field select { display:block;width:100%;min-width:0;min-height:42px;margin:0;padding:10px 12px;border:1px solid #dce6f0;border-radius:10px;background:#fbfdff;color:#1d3855;font-size:12px;box-sizing:border-box;outline:none; }
+#registerPage .rhsu-register-field input::placeholder { color:#a1afbd; }
+#registerPage .rhsu-register-field input:focus,
+#registerPage .rhsu-register-field select:focus { border-color:#58aebb;background:#fff;box-shadow:0 0 0 3px rgba(36,160,174,.12); }
+.rhsu-register-credentials-heading { margin-top:20px; }
+.rhsu-register-credential-panel { padding:14px;border:1px solid #e0eaf2;border-radius:13px;background:#f7fafd; }
+#registerPage .rhsu-register-type-toggle { display:flex;justify-content:flex-start;gap:7px;margin:0 0 13px; }
+#registerPage .rhsu-register-credential-panel .rhsu-register-field input { background:#fff; }
+.rhsu-register-hint { display:flex;align-items:flex-start;gap:7px;margin:10px 0 0;color:#8191a4;font-size:9px;line-height:1.5; }
+.rhsu-register-hint i { margin-top:1px;color:#31969c;font-size:11px; }
+#registerPage .rhsu-register-submit { margin-top:18px; }
+.rhsu-register-footer { display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:17px;color:#8191a4;font-size:10px; }
+.rhsu-register-footer .rhsu-link-button { font-size:10px; }
+#registerPage .rhsu-register-submit:disabled { opacity:.7;cursor:progress;transform:none; }
+
+/* Account recovery panel */
+#recoveryPage.auth-container {
+  width:min(550px,calc(100vw - 40px));max-width:550px;max-height:calc(100dvh - 36px);overflow-y:auto;
+  padding:clamp(22px,3.4vw,36px);border:1px solid rgba(190,218,244,.55) !important;border-radius:23px !important;
+  background:linear-gradient(180deg,#fff 0%,#f7faff 100%) !important;color:#18324e;text-align:left;
+  box-shadow:0 35px 100px rgba(0,8,24,.48),0 0 0 1px rgba(255,255,255,.08) !important;
+}
+.rhsu-recovery-top { display:flex;align-items:center;gap:15px;margin:0 0 19px; }
+.rhsu-recovery-icon { display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border:1px solid #d5e9ef;border-radius:16px;background:linear-gradient(145deg,#eaf7f8,#f5fbff);color:#168394;font-size:23px; }
+.rhsu-recovery-header { min-width:0;margin:0; }
+#recoveryPage .rhsu-recovery-header .rhsu-login-form-kicker { margin:0 0 5px;color:#168394;font-size:9px;font-weight:900;letter-spacing:1.45px; }
+#recoveryPage .rhsu-recovery-header h2 { margin:0 0 6px;color:#142d49;font-size:25px;line-height:1.15;letter-spacing:-.7px;font-weight:900; }
+#recoveryPage .rhsu-recovery-header p { margin:0;color:#75869a;font-size:11px;line-height:1.55; }
+.rhsu-recovery-security-note { display:flex;align-items:flex-start;gap:9px;margin:0 0 20px;padding:12px 13px;border:1px solid #dcecf0;border-radius:11px;background:#f0f8fa;color:#557586;font-size:10px;line-height:1.55; }
+.rhsu-recovery-security-note i { margin-top:1px;color:#18899a;font-size:13px; }
+#recoveryPage .rhsu-login-field { margin-bottom:15px; }
+#recoveryPage .rhsu-login-field input { min-height:46px; }
+#recoveryPage .rhsu-recovery-submit { margin-top:5px; }
+#recoveryPage .rhsu-recovery-submit:disabled { opacity:.68;cursor:progress;transform:none; }
+#recoveryPage .rhsu-recovery-note { margin:0 0 16px;padding:12px 13px;border:1px solid #dcecf0;border-radius:11px;background:#f0f8fa;color:#557586;font-size:11px;line-height:1.55; }
+#recoveryPage .rhsu-recovery-mode { margin-bottom:15px;padding:13px;border:1px solid #e0eaf2;border-radius:12px;background:#f7fafd; }
+#recoveryPage .rhsu-recovery-mode > span { margin-bottom:9px;color:#354e68;font-size:10px;font-weight:850;letter-spacing:.3px; }
+#recoveryPage .rhsu-recovery-mode .auth-type-toggle { justify-content:flex-start;gap:7px;margin:0; }
+#recoveryPage .rhsu-recovery-mode label { color:#536981;font-size:11px; }
+#recoveryPage .rhsu-recovery-hint { margin:0 0 12px;color:#8292a5;font-size:10px;line-height:1.5; }
+#recoveryPage .rhsu-recovery-resend { margin-top:13px;text-align:center; }
+#recoveryPage .rhsu-recovery-footer { margin-top:20px;padding-top:14px;border-top:1px solid #e5edf5;text-align:center; }
+#recoveryPage .rhsu-link-button { font-size:10px; }
+#recoveryPage .rhsu-recovery-strength { margin:0 0 12px;color:#71849b;font-size:10px; }
+#recoveryPage .rhsu-recovery-strength-track { width:105px;background:#e1eaf1; }
+#recoveryPage .rhsu-recovery-strength-track span { background:#d97706; }
+
+body.dark-mode #loginPage .rhsu-login-form,
+body.dark-mode #registerPage.auth-container,
+body.dark-mode #recoveryPage.auth-container { background:linear-gradient(180deg,#142238 0%,#101d30 100%) !important;color:#e5eef8; }
+body.dark-mode #loginPage .rhsu-login-form h2,
+body.dark-mode #registerPage .rhsu-register-heading-copy h2,
+body.dark-mode #recoveryPage .rhsu-recovery-header h2 { color:#f0f6ff; }
+body.dark-mode #loginPage .rhsu-login-form-head p,
+body.dark-mode #registerPage .rhsu-register-heading-copy p,
+body.dark-mode #recoveryPage .rhsu-recovery-header p { color:#a6b8cc; }
+body.dark-mode #loginPage .rhsu-auth-form-brand { color:#dce9f7; }
+body.dark-mode #loginPage .rhsu-auth-form-brand-rule,
+body.dark-mode #loginPage .rhsu-login-form-foot,
+body.dark-mode #registerPage .rhsu-register-header,
+body.dark-mode #registerPage .rhsu-register-footer,
+body.dark-mode #recoveryPage .rhsu-recovery-footer { border-color:rgba(148,172,198,.18); }
+body.dark-mode #loginPage .rhsu-login-mode,
+body.dark-mode #registerPage .rhsu-register-credential-panel,
+body.dark-mode #registerPage .rhsu-register-header-tag,
+body.dark-mode #recoveryPage .rhsu-recovery-mode { background:#192b42;border-color:#2a405a; }
+body.dark-mode #loginPage .rhsu-login-mode > span,
+body.dark-mode #loginPage .rhsu-login-field label,
+body.dark-mode #registerPage .rhsu-register-field label,
+body.dark-mode #registerPage .rhsu-register-section-heading span,
+body.dark-mode #recoveryPage .rhsu-login-field label,
+body.dark-mode #recoveryPage .rhsu-recovery-mode > span { color:#d0deed; }
+body.dark-mode .rhsu-auth-input-wrap input,
+body.dark-mode #registerPage .rhsu-register-field input,
+body.dark-mode #registerPage .rhsu-register-field select { background:#0d192b;color:#edf5ff;border-color:#30445d; }
+body.dark-mode #loginPage .rhsu-auth-input-wrap input:focus,
+body.dark-mode #registerPage .rhsu-register-field input:focus,
+body.dark-mode #registerPage .rhsu-register-field select:focus { background:#101f34;border-color:#4ca8b7; }
+body.dark-mode #loginPage .rhsu-auth-input-wrap input::placeholder,
+body.dark-mode #registerPage .rhsu-register-field input::placeholder { color:#7f93aa; }
+body.dark-mode #loginPage .auth-type-toggle label,
+body.dark-mode #registerPage .auth-type-toggle label,
+body.dark-mode #recoveryPage .auth-type-toggle label { background:#14243a;border-color:#30445d;color:#b9cadd; }
+body.dark-mode #loginPage .auth-type-toggle label:has(input:checked),
+body.dark-mode #registerPage .auth-type-toggle label:has(input:checked),
+body.dark-mode #recoveryPage .auth-type-toggle label:has(input:checked) { background:#173b4b;border-color:#367d8a;color:#a8ebeb; }
+body.dark-mode #recoveryPage .rhsu-recovery-security-note,
+body.dark-mode #recoveryPage .rhsu-recovery-note { background:#142d3d;border-color:#285065;color:#b2cedd; }
+body.dark-mode #registerPage .rhsu-register-hint,
+body.dark-mode #registerPage .rhsu-register-section-heading small,
+body.dark-mode #registerPage .rhsu-register-footer,
+body.dark-mode #recoveryPage .rhsu-recovery-hint { color:#9aadc2; }
+body.dark-mode #recoveryPage .rhsu-recovery-icon,
+body.dark-mode #registerPage .rhsu-register-brand-icon { background:#173149;border-color:#2d5066; }
+body.dark-mode #recoveryPage .rhsu-recovery-icon { color:#7bd9df; }
+
+@media (max-width:760px) {
+  #loginPage.rhsu-login-shell { width:min(560px,calc(100vw - 24px));min-height:0;max-height:calc(100dvh - 24px);grid-template-columns:minmax(0,1fr);overflow-y:auto; }
+  #loginPage .rhsu-login-brand-inner { min-height:0;padding:19px 23px 17px; }
+  #loginPage .rhsu-login-brand-topline { gap:9px; }
+  #loginPage .rhsu-login-brand-seal { width:35px;height:35px;flex-basis:35px;border-radius:11px; }
+  #loginPage .rhsu-login-kicker { font-size:8px; }
+  #loginPage .rhsu-login-brand-copy { margin:17px 0 0;padding:0; }
+  #loginPage .rhsu-login-brand-eyebrow { margin-bottom:6px;font-size:8px; }
+  #loginPage .rhsu-login-brand h1 { margin-bottom:5px;font-size:27px; }
+  #loginPage .rhsu-login-brand p { max-width:100%;font-size:11px;line-height:1.45; }
+  #loginPage .rhsu-login-feature-list { display:none; }
+  #loginPage .rhsu-login-system-status { margin-top:13px;padding-top:10px;font-size:9px; }
+  #loginPage .rhsu-login-form { padding:23px 25px 25px; }
+  .rhsu-auth-form-brand { margin-bottom:20px; }
+  #loginPage .rhsu-login-form-head { margin-bottom:18px; }
+  #registerPage.auth-container { width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:21px; }
+  #recoveryPage.auth-container { width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px; }
+}
+@media (max-width:520px) {
+  #loginPage.rhsu-login-shell { border-radius:19px !important; }
+  #loginPage .rhsu-login-brand-inner { padding:16px 18px 14px; }
+  #loginPage .rhsu-login-form { padding:20px 18px 22px; }
+  #loginPage .rhsu-login-form h2 { font-size:23px; }
+  #loginPage .rhsu-login-mode { padding:11px; }
+  #loginPage .rhsu-login-form .auth-type-toggle label { flex:1;justify-content:center;padding:7px 8px;font-size:10px; }
+  #registerPage.auth-container,#recoveryPage.auth-container { border-radius:18px !important;padding:18px 16px; }
+  .rhsu-register-header { gap:10px;margin-bottom:17px;padding-bottom:15px; }
+  .rhsu-register-brand-icon { width:43px;height:43px;flex-basis:43px;padding:5px;border-radius:12px; }
+  #registerPage .rhsu-register-heading-copy h2 { font-size:20px; }
+  .rhsu-register-heading-copy p { font-size:10px; }
+  .rhsu-register-header-tag { display:none; }
+  .rhsu-register-section-heading { align-items:flex-start;flex-direction:column;gap:3px;margin-bottom:10px; }
+  .rhsu-register-section-heading small { text-align:left; }
+  #registerPage .rhsu-register-grid { grid-template-columns:minmax(0,1fr);gap:10px; }
+  #registerPage .rhsu-register-field.full-width { grid-column:1; }
+  .rhsu-register-credentials-heading { margin-top:16px; }
+  .rhsu-recovery-top { gap:11px; }
+  .rhsu-recovery-icon { width:45px;height:45px;flex-basis:45px;border-radius:13px;font-size:19px; }
+  #recoveryPage .rhsu-recovery-header h2 { font-size:21px; }
+  .rhsu-recovery-security-note { padding:10px; }
+}
+@media (max-height:650px) and (min-width:761px) {
+  #loginPage.rhsu-login-shell { min-height:0; }
+  #loginPage .rhsu-login-brand-inner { padding-top:22px;padding-bottom:22px; }
+  #loginPage .rhsu-login-brand-logo { width:60px;height:60px; }
+  #loginPage .rhsu-login-feature-list { gap:7px;padding:12px 0; }
+  #loginPage .rhsu-login-form { padding-top:24px;padding-bottom:24px; }
+  .rhsu-auth-form-brand { margin-bottom:15px; }
+  #loginPage .rhsu-login-form-head { margin-bottom:14px; }
+  #loginPage .rhsu-login-field { margin-bottom:11px; }
+  #registerPage.auth-container,#recoveryPage.auth-container { padding-top:19px;padding-bottom:19px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #loginPage .rhsu-login-submit,
+  #registerPage .rhsu-register-submit,
+  #recoveryPage .rhsu-recovery-submit,
+  #loginPage .auth-type-toggle label,
+  #registerPage .auth-type-toggle label,
+  #recoveryPage .auth-type-toggle label { transition:none; }
+}
+
+#registerPage .rhsu-register-submit::after { content:"\2192";font-size:15px;line-height:1; }
